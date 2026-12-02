@@ -17,12 +17,12 @@ Python 3.11 ou mais novo (desenvolvido e testado no 3.14) · discord.py 2.7 · a
 
 Planejadas, **ainda não disponíveis**:
 
-- **Dashboard web** para personalizar a AYLA em cada servidor, sem depender de comandos.
-- **Novos recursos de servidor:**
-  - mensagem que atribui cargo pela reação com emoji;
-  - abertura de tickets;
+- **Dashboard HTML** para personalizar a AYLA em cada servidor.
+- **Novas funcionalidades:**
+  - mensagem que atribui cargo pelo emoji;
+  - abertura de ticket;
   - mensagens automáticas;
-  - mensagens com gatilho (respostas disparadas por palavras ou eventos).
+  - mensagens com gatilho.
 - **Integração com sites de fichas:** odr-forge e KoB Sheets.
 - E mais.
 
