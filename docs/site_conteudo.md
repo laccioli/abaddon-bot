@@ -1,6 +1,6 @@
 # Conteúdo do site do Abaddon (fonte única de texto)
 
-Site estático de três páginas, em português do Brasil. Todo texto visível vem daqui, **sem inventar nem resumir** as seções legais. Os links da tabela abaixo aparecem no HTML exatamente como estão aqui.
+Site estático de quatro páginas, em português do Brasil. Todo texto visível vem daqui, **sem inventar nem resumir** as seções legais. Os links da tabela abaixo aparecem no HTML exatamente como estão aqui.
 
 ## Dados fixos
 
@@ -15,13 +15,13 @@ Site estático de três páginas, em português do Brasil. Todo texto visível v
 
 As permissões do convite (`permissions=207872`) são: Ver Canal, Enviar Mensagens, Gerenciar Mensagens, Ler Histórico de Mensagens e Mencionar @everyone.
 
-## Navegação (igual nas três páginas)
+## Navegação (igual nas quatro páginas)
 
 - Marca: `Abaddon` (leva a `index.html`)
-- Links: `Início` (`index.html`), `Termos de Serviço` (`termos.html`), `Privacidade` (`privacidade.html`), `Suporte` (link do servidor de suporte)
+- Links: `Início` (`index.html`), `Comandos` (`comandos.html`), `Termos de Serviço` (`termos.html`), `Privacidade` (`privacidade.html`), `Suporte` (link do servidor de suporte)
 - Botão: `Adicionar ao servidor` (link de convite)
 
-Rodapé (igual nas três páginas): `Abaddon · bot de Discord para RPG de mesa` · `Termos de Serviço` · `Política de Privacidade` · `Suporte`. Linha final: `Abaddon não é afiliado ao Discord. Discord é marca da Discord Inc.`
+Rodapé (igual nas quatro páginas): `Abaddon · bot de Discord para RPG de mesa` · `Comandos` · `Termos de Serviço` · `Política de Privacidade` · `Suporte`. Linha final: `Abaddon não é afiliado ao Discord. Discord é marca da Discord Inc.`
 
 ## Página 1 — `index.html`
 
@@ -81,6 +81,8 @@ Mensagens, nesta ordem (horários só ilustrativos):
 2. `Cada jogador usa /vincular nome para registrar o personagem.`
 3. `O mestre usa /ordem e todos rolam a iniciativa no chat.`
 4. `O mestre aperta ▶️ e a rodada começa.`
+
+**Link logo abaixo da lista "Como começar":** `Ver o guia de comandos` (leva a `comandos.html`)
 
 **Aviso curto antes do rodapé:** `Ao adicionar ou usar o Abaddon você concorda com os Termos de Serviço e com a Política de Privacidade.` (com os dois links)
 
@@ -185,3 +187,97 @@ Esta política pode ser atualizada. A data no topo indica a versão em vigor.
 
 ### 13. Contato
 Dúvidas ou pedidos sobre os seus dados: fale com a gente no servidor de suporte. (link no texto `servidor de suporte`)
+
+## Página 4 — `comandos.html`
+
+**`<title>`:** `Guia de comandos · Abaddon`
+**Descrição (meta):** `Guia do Abaddon: como rolar dados no chat, os comandos de jogador e de mestre e os botões do painel de ordem de jogada.`
+**Título da página:** `Guia de comandos`
+**Linha abaixo do título:** `Tudo o que o Abaddon faz: dados no chat, comandos e os botões do painel.`
+
+Mesma estrutura das páginas legais: índice na lateral (no celular, no topo) e seções numeradas com âncora. As tabelas abaixo viram tabelas no HTML. Nomes de comandos, expressões de dados e exemplos de resposta ficam em fonte monoespaçada. Parâmetro entre colchetes é opcional.
+
+### 1. Começando
+1. Adicione o Abaddon ao seu servidor.
+2. Cada jogador usa `/vincular nome` para registrar o personagem.
+3. O mestre usa `/ordem` e todos rolam a iniciativa no chat.
+4. O mestre aperta ▶️ e a rodada começa.
+
+### 2. Dados no chat
+Mande uma mensagem que comece com uma expressão de dados e o Abaddon responde com o total e cada dado. Não precisa de comando. A sintaxe é a mesma do Rollem.
+
+| Você manda | O que acontece |
+| :-- | :-- |
+| `1d20+5` | Rola e soma. Vale `+`, `-`, `*`, `/` e parênteses, como `(2d6+4)*2`. |
+| `2d20kh1` | Vantagem: rola dois e fica com o maior. `kl1` fica com o menor. |
+| `4d6kh3` | Rola quatro e mantém os três maiores. |
+| `2#d20` | Repete a rolagem duas vezes, uma linha para cada. |
+| `1d6!` | Dado que explode: tirou o máximo, rola mais um. |
+| `2d6r1` | Rola de novo os dados que saírem 1. |
+| `3d10>=7` | Conta sucessos: quantos dados saíram 7 ou mais. |
+| `1d20+5>=15` | Compara o total e diz se foi sucesso ou falha. |
+| `1d20 ataque` | O texto depois da expressão vira comentário na resposta. |
+| `4dF` e `d%` | Dados Fate e d100. |
+| `&2+2` | Faz a conta sem dados. |
+
+- A resposta destaca a mensagem só para quem rolou. Ninguém mais é notificado.
+- Máximos e mínimos naturais saem em negrito; dados descartados saem riscados.
+- Mensagens que não começam com uma expressão, como `rolo 1d20`, são ignoradas.
+- Limites: até 100 dados por termo, 500 dados por mensagem e dados de 2 a 1000 faces. Fora disso o Abaddon responde com ❌ e o motivo.
+
+### 3. Comandos de jogador
+As respostas destes comandos aparecem só para quem usou e somem sozinhas depois de alguns segundos.
+
+| Comando | O que faz |
+| :-- | :-- |
+| `/rolar expressao` | Rola a expressão, com a mesma sintaxe do chat. A resposta é pública. |
+| `/vincular nome` | Registra mais um personagem seu neste servidor (até 10). |
+| `/desvincular` | Mostra os seus personagens para você escolher qual remover. |
+| `/listar` | Lista os seus personagens, com ⭐ no principal deste chat. |
+| `/principal` | Escolhe o personagem principal deste chat: com dois ou mais personagens, é com ele que você entra na ordem ao rolar. |
+| `/sair` | Tira você da ordem de jogada do chat. |
+
+### 4. Comandos do mestre
+
+| Comando | O que faz |
+| :-- | :-- |
+| `/mestre [mesa] [jogador]` | Registra o mestre fixo deste chat e, com `mesa`, dá nome à mesa. Com `jogador`, passa o posto para outra pessoa. |
+| `/ordem [pois]` | Abre a ordem de jogada no chat e chama todos para rolar a iniciativa. `pois` são pontos de interesse separados por vírgula. |
+| `/rerolar jogador` | A próxima rolagem desse jogador vira a nova iniciativa dele, mesmo com a rodada em andamento. |
+| `/remover personagem` | Tira um personagem ou NPC da ordem. |
+| `/posicao personagem nova_posicao` | Move o personagem para a posição escolhida (1 é o primeiro). |
+| `/modificar-dados personagem [valor]` | Troca a iniciativa de uma linha e a reposiciona. Sem `valor`, a linha fica `[--]`. |
+| `/vincular nome jogador` | Vincula um personagem a outra pessoa. |
+| `/desvincular jogador` | Remove um personagem de outra pessoa. |
+| `/principal jogador` | Escolhe o personagem principal de outra pessoa neste chat. |
+
+Mestre de um chat é quem foi registrado com `/mestre`, quem abriu a ordem que está em andamento ou quem tem a permissão Gerenciar Mensagens no canal.
+
+### 5. Botões do painel
+O painel da ordem de jogada tem oito botões. Quando o botão dá certo, o resultado aparece direto no painel.
+
+| Botão | Quem usa | O que faz |
+| :-- | :-- | :-- |
+| ⏪ | Mestre | Volta um turno. |
+| ▶️ | Mestre | Ordena por iniciativa e começa a rodada 1. Com a entrada reaberta, fecha a entrada e a rodada segue. |
+| ⏩ | Mestre ou o jogador da vez | Passa o turno. A rodada sobe depois do último. |
+| 👤 | Mestre | Adiciona um NPC. O Abaddon rola a iniciativa dele em segredo e o coloca na posição certa. |
+| 🩸 | Mestre (qualquer linha) ou jogador (a própria) | Escreve o estado atual, como `MACHUCADO`. Vazio limpa. |
+| 🔎 | Mestre ou quem está na ordem | Edita os pontos de interesse, um por linha. |
+| ➕ | Mestre | Reabre a entrada para quem chegou depois: quem ainda não está na ordem entra ao rolar. |
+| ❌ | Mestre | Encerra a sessão. O painel fica no chat como histórico, sem botões. |
+
+### 6. Como funciona a ordem de jogada
+1. **Coleta.** O mestre usa `/ordem`. Cada jogador com personagem vinculado rola no chat e entra com o resultado como iniciativa. Rolar de novo troca o valor.
+2. **Início.** O mestre aperta ▶️: o painel ordena do maior para o menor e trava as iniciativas. A partir daí, rolar dados não mexe mais no painel.
+3. **Rodadas.** ⏩ passa o turno e ⏪ volta. O painel chama quem é a vez e acompanha o fim da conversa.
+4. **Quem chegou atrasado.** O mestre aperta ➕, a pessoa rola e entra na posição da iniciativa dela, sem tirar a vez de ninguém. O ▶️ fecha a entrada.
+5. **Fim.** O mestre aperta ❌ e o painel fica como histórico.
+
+Quem rola sem personagem vinculado durante a coleta recebe uma dica para usar `/vincular`.
+
+### 7. Bom saber
+- Cada servidor tem os próprios dados: personagens são por servidor; mesas, principais e ordens de jogada são por chat.
+- Cada jogador ocupa no máximo uma linha da ordem. Para trocar de personagem, o mestre usa `/remover` e o jogador rola de novo.
+- Só a abertura da ordem chama todos; depois o Abaddon notifica apenas quem é a vez.
+- Ficou com dúvida? Fale com a gente no servidor de suporte. (link no texto `servidor de suporte`)
