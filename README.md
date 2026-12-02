@@ -224,7 +224,7 @@ O repositório já traz o que a [Discloud](https://docs.discloud.com/) pede: `di
 Para atualizar o código depois, gere o pacote de novo e use **Commit** no app. Segundo a documentação da Discloud, o commit só substitui os arquivos enviados e os demais ficam como estão; como o pacote não leva a pasta `data/`, o banco (`data/rpg.sqlite3`) não é sobrescrito. Mesmo assim, faça um **Backup** pelo painel antes de cada atualização.
 
 - **Levar os dados locais:** só no primeiro envio, `tools\empacotar.py --com-dados` inclui uma cópia do banco local. Não use essa opção em atualizações: ela substitui o banco da hospedagem.
-- **Memória:** o `discloud.config` pede `RAM=100` (o mínimo para bot). Se o app for parado por falta de memória, aumente o valor conforme o seu plano.
+- **Memória:** o `discloud.config` pede `RAM=256`. O mínimo para bot é 100, mas o bot já ocupa perto disso em uso normal; se o app for parado por falta de memória, aumente o valor conforme o seu plano.
 - **Versão do Python:** `VERSION=latest`. O código precisa de 3.11 ou mais novo.
 
 ## 10. Site (Termos e Privacidade)
