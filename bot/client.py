@@ -7,6 +7,7 @@ from typing import Any
 import discord
 from discord.ext import commands
 
+from bot import __version__
 from bot.cogs.characters import CharactersCog
 from bot.cogs.dice import DiceCog
 from bot.cogs.order import OrderCog
@@ -28,6 +29,11 @@ def build_intents() -> discord.Intents:
     # Necessário para a rolagem direta no chat e para contar caracteres no sticky tracker.
     intents.message_content = True
     return intents
+
+
+def build_activity() -> discord.CustomActivity:
+    """Status do perfil: o comando por onde se começa e a versão do bot."""
+    return discord.CustomActivity(name=f"/ordem | v{__version__}")
 
 
 async def clear_guild_command_copies(
@@ -60,6 +66,8 @@ class RpgBot(commands.Bot):
             command_prefix=commands.when_mentioned,
             intents=build_intents(),
             help_command=None,
+            # Passado na criação: vale desde a conexão e volta sozinho a cada reconexão.
+            activity=build_activity(),
         )
         self.settings = settings
         self.database: SqliteDatabase | None = None
