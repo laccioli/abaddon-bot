@@ -216,14 +216,7 @@ Para atualizar o código depois, gere o pacote de novo e use **Commit** no app. 
 
 A pasta `site/` é um site estático (HTML e CSS, sem build, sem cookies e sem recursos externos) com a página inicial, os Termos de Serviço e a Política de Privacidade.
 
-Antes de publicar, troque o marcador do servidor de suporte pelo convite real nas três páginas:
-
-```powershell
-Get-ChildItem site\*.html | ForEach-Object {
-  $texto = [IO.File]::ReadAllText($_.FullName).Replace('https://discord.gg/CONVITE-DO-SUPORTE', 'https://discord.gg/SEU-CONVITE')
-  [IO.File]::WriteAllText($_.FullName, $texto)
-}
-```
+O link de convite do bot e o do servidor de suporte estão repetidos nas páginas do site; se um deles mudar, troque em todas.
 
 Duas formas de publicar:
 
