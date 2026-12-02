@@ -1,6 +1,6 @@
 # Conteúdo do site da AYLA (fonte única de texto)
 
-Site estático de três páginas, em português do Brasil. Todo texto visível vem daqui, **sem inventar nem resumir** as seções legais. O que está entre `[[ ]]` é marcador que o dono do projeto ainda vai preencher e deve aparecer no HTML exatamente como está na tabela abaixo.
+Site estático de três páginas, em português do Brasil. Todo texto visível vem daqui, **sem inventar nem resumir** as seções legais. Os links da tabela abaixo aparecem no HTML exatamente como estão aqui.
 
 ## Dados fixos
 
@@ -8,11 +8,11 @@ Site estático de três páginas, em português do Brasil. Todo texto visível v
 | :-- | :-- |
 | Nome do bot | `AYLA` |
 | Link "Adicionar ao servidor" | `https://discord.com/oauth2/authorize?client_id=1577517231590473868&scope=bot+applications.commands&permissions=207872` |
-| Link do servidor de suporte (marcador) | `https://discord.gg/CONVITE-DO-SUPORTE` |
+| Link do servidor de suporte | `https://discord.gg/nUdHQbaeDv` |
 | Última atualização dos documentos | 2 de dezembro de 2026 |
 | Hospedagem do bot | Discloud |
 
-O link do servidor de suporte é um marcador: use exatamente `https://discord.gg/CONVITE-DO-SUPORTE` em todo lugar em que ele aparece, para ser trocado de uma vez só depois.
+As permissões do convite (`permissions=207872`) são: Ver Canal, Enviar Mensagens, Gerenciar Mensagens, Ler Histórico de Mensagens e Mencionar @everyone.
 
 ## Navegação (igual nas três páginas)
 
