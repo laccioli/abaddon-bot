@@ -256,9 +256,14 @@ tools/empacotar.py   gera os .zip para a Discloud em _deploy/
 main.py              ponto de entrada para a hospedagem (igual a `python -m bot`)
 discloud.config      configuração do app do bot na Discloud
 .env.example         modelo do .env (o .env real nunca vai para o repositório)
+LICENSE              licença MIT
 ```
 
 Ficam fora do repositório (`.gitignore`): `.env`, `.venv/`, `data/` (banco), `_deploy/` e `temp/`.
+
+## Licença
+
+[MIT](LICENSE).
 
 ## Arquitetura: camada Repository
 
