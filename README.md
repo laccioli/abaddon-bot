@@ -253,13 +253,18 @@ bot/                 código do bot (domain → repositories → ui → cogs →
 tests/               suíte pytest (não precisa do Discord)
 site/                site estático: início, termos e privacidade
 tools/empacotar.py   gera os .zip para a Discloud em _deploy/
-docs/                contrato técnico do bot e texto-fonte do site
+docs/                texto-fonte do site
 main.py              ponto de entrada para a hospedagem (igual a `python -m bot`)
 discloud.config      configuração do app do bot na Discloud
 .env.example         modelo do .env (o .env real nunca vai para o repositório)
+LICENSE              licença MIT
 ```
 
-Ficam fora do repositório (`.gitignore`): `.env`, `.venv/`, `data/` (banco), `_deploy/` e `temp/`.
+Ficam fora do repositório (`.gitignore`): `.env`, `.venv/`, `data/` (banco), `_deploy/`, `temp/` e `docs/contract.md` (documento interno de desenvolvimento).
+
+## Licença
+
+[MIT](LICENSE).
 
 ## Arquitetura: camada Repository
 

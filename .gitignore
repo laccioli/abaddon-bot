@@ -28,3 +28,6 @@ __pycache__/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Documento interno de desenvolvimento (não publicado)
+docs/contract.md
