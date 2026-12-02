@@ -1,4 +1,4 @@
-# AYLA
+# Abaddon
 
 Bot de Discord para sessões de RPG de mesa: rolagem de dados no chat (sintaxe do [Rollem](https://rollem.rocks/docs/syntax)), vários personagens por jogador e um painel de **ordem de jogada** em texto puro, com botões, que se reposiciona sozinho no fim do chat (*sticky tracker*). A ordem nasce de uma **coleta de iniciativas**: cada jogador rola no chat e entra no painel; o mestre aperta ▶️ e a rodada começa com as iniciativas travadas.
 
@@ -17,7 +17,7 @@ Python 3.11 ou mais novo (desenvolvido e testado no 3.14) · discord.py 2.7 · a
 
 Planejadas, **ainda não disponíveis**:
 
-- **Dashboard HTML** para personalizar a AYLA em cada servidor.
+- **Dashboard HTML** para personalizar o Abaddon em cada servidor.
 - **Novas funcionalidades:**
   - mensagem que atribui cargo pelo emoji;
   - abertura de ticket;
@@ -215,8 +215,8 @@ O repositório já traz o que a [Discloud](https://docs.discloud.com/) pede: `di
    ```powershell
    .\.venv\Scripts\python.exe tools\empacotar.py
    ```
-   Sai `_deploy\ayla-bot.zip` com `bot/`, `main.py`, `requirements.txt` e `discloud.config`. O `.env` **nunca** entra no pacote.
-3. No painel da Discloud: **Applications → + Upload → Upload ZIP** e envie o `ayla-bot.zip`.
+   Sai `_deploy\abaddon-bot.zip` com `bot/`, `main.py`, `requirements.txt` e `discloud.config`. O `.env` **nunca** entra no pacote.
+3. No painel da Discloud: **Applications → + Upload → Upload ZIP** e envie o `abaddon-bot.zip`.
 4. Em **Variables** do app, crie `DISCORD_TOKEN` com o token do bot e use **Rebuild** (a variável só passa a valer depois de um rebuild ou de um novo envio).
 5. Confira os logs: devem aparecer `N comandos sincronizados globalmente` e `Conectado como ...`.
 
@@ -235,7 +235,7 @@ O link de convite do bot e o do servidor de suporte estão repetidos nas página
 Duas formas de publicar:
 
 - **GitHub Pages (gratuito, repositório público):** em **Settings → Pages**, escolha **Source: GitHub Actions**. O workflow `.github/workflows/pages.yml` publica a pasta `site/` a cada push na `main` que mexa nela. O endereço fica `https://USUARIO.github.io/REPOSITORIO/`.
-- **Discloud (exige plano Platinum ou superior):** crie o subdomínio em **Domains → + Create subdomain**, ponha o mesmo nome em `ID=` no `site/discloud.config`, rode `tools\empacotar.py` e envie o `_deploy\ayla-site.zip` como um app separado. O endereço fica `https://NOME.discloud.app/`.
+- **Discloud (exige plano Platinum ou superior):** crie o subdomínio em **Domains → + Create subdomain**, ponha o mesmo nome em `ID=` no `site/discloud.config`, rode `tools\empacotar.py` e envie o `_deploy\abaddon-site.zip` como um app separado. O endereço fica `https://NOME.discloud.app/`.
 
 Depois de publicado, preencha no [Developer Portal](https://discord.com/developers/applications) → **General Information** os campos **Terms of Service URL** (`.../termos.html`) e **Privacy Policy URL** (`.../privacidade.html`).
 

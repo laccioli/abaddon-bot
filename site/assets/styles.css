@@ -323,7 +323,7 @@ pre code {
 .discord-chat {
   min-width: 0;
   max-width: 100%;
-  background-color: #313338;
+  background-color: #0b0b0d;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 8px;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
@@ -337,8 +337,8 @@ pre code {
   align-items: center;
   gap: 0.45rem;
   padding: 0.75rem 1.125rem;
-  background-color: #313338;
-  border-bottom: 1px solid #1e1f22;
+  background-color: #0b0b0d;
+  border-bottom: 1px solid #26262b;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
 }
 
@@ -384,8 +384,8 @@ pre code {
   top: 0.85rem;
   width: 1.95rem;
   height: 0.72rem;
-  border-left: 2px solid #4e5058;
-  border-top: 2px solid #4e5058;
+  border-left: 2px solid #2a2a2f;
+  border-top: 2px solid #2a2a2f;
   border-top-left-radius: 6px;
 }
 
@@ -415,7 +415,7 @@ pre code {
   width: 1rem;
   height: 1rem;
   border-radius: 50%;
-  background-color: #4e5058;
+  background-color: #2a2a2f;
   color: #ffffff;
   font-size: 0.625rem;
   font-weight: 700;
@@ -435,7 +435,7 @@ pre code {
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  background-color: #4e5058;
+  background-color: #2a2a2f;
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -519,8 +519,8 @@ pre code {
   font-family: var(--font-mono);
   font-variant-ligatures: none;
   font-size: 0.85em;
-  background-color: #2b2d31;
-  border: 1px solid #1e1f22;
+  background-color: #050506;
+  border: 1px solid #26262b;
   border-radius: 3px;
   padding: 0.08em 0.22em;
   color: #dbdee1;
@@ -564,8 +564,8 @@ pre code {
   max-width: 100%;
   overflow-x: auto;
   white-space: pre;
-  background-color: #2b2d31;
-  border: 1px solid #1e1f22;
+  background-color: #050506;
+  border: 1px solid #26262b;
   border-radius: 4px;
   font-family: var(--font-mono);
   font-variant-ligatures: none;
@@ -580,11 +580,11 @@ pre code {
 }
 
 .dc-codeblock::-webkit-scrollbar-track {
-  background: #232428;
+  background: #0b0b0d;
 }
 
 .dc-codeblock::-webkit-scrollbar-thumb {
-  background: #4e5058;
+  background: #2a2a2f;
   border-radius: 3px;
 }
 
@@ -616,7 +616,8 @@ pre code {
   min-width: 2.75rem;
   height: 2rem;
   padding: 0 0.75rem;
-  background-color: #4e5058;
+  background-color: #1c1c20;
+  border: 1px solid #2f2f35;
   border-radius: 4px;
   font-size: 1rem;
   line-height: 1;
@@ -649,7 +650,7 @@ pre code {
   color: var(--text-primary);
 }
 
-/* Feature Matrix (O que a AYLA faz — ocupa toda a largura do contêiner) */
+/* Feature Matrix (O que o Abaddon faz — ocupa toda a largura do contêiner) */
 .feature-grid {
   margin: 0;
   display: grid;
