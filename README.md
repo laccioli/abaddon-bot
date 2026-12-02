@@ -232,10 +232,7 @@ A pasta `site/` é um site estático (HTML e CSS, sem build, sem cookies e sem r
 
 O link de convite do bot e o do servidor de suporte estão na tabela "Dados fixos" de `docs/site_conteudo.md` e repetidos nas três páginas; se um deles mudar, troque nos quatro arquivos.
 
-Duas formas de publicar:
-
-- **GitHub Pages (gratuito, repositório público):** em **Settings → Pages**, escolha **Source: GitHub Actions**. O workflow `.github/workflows/pages.yml` publica a pasta `site/` a cada push na `main` que mexa nela. O endereço fica `https://USUARIO.github.io/REPOSITORIO/`.
-- **Discloud (exige plano Platinum ou superior):** crie o subdomínio em **Domains → + Create subdomain**, ponha o mesmo nome em `ID=` no `site/discloud.config`, rode `tools\empacotar.py` e envie o `_deploy\abaddon-site.zip` como um app separado. O endereço fica `https://NOME.discloud.app/`.
+O site é publicado na Discloud (exige plano Platinum ou superior): crie o subdomínio em **Domínios → + Criar subdomínio**, ponha o mesmo nome em `ID=` no `site/discloud.config`, rode `tools\empacotar.py` e envie o `_deploy\abaddon-site.zip` como um app separado. O endereço fica em `.discloud.app` ou `.discloud.dev` (a Discloud escolhe).
 
 Depois de publicado, preencha no [Developer Portal](https://discord.com/developers/applications) → **General Information** os campos **Terms of Service URL** (`.../termos.html`) e **Privacy Policy URL** (`.../privacidade.html`).
 
