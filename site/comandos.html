@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guia de comandos · Abaddon</title>
+  <meta name="description" content="Guia do Abaddon: como rolar dados no chat, os comandos de jogador e de mestre e os botões do painel de ordem de jogada.">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="index.html">
+        <img class="brand-icon" src="assets/abaddon-128.jpg" width="32" height="32" alt="">
+        <span>Abaddon</span>
+      </a>
+      <div class="header-nav-group">
+        <nav class="site-nav" aria-label="Navegação principal">
+          <a href="index.html">Início</a>
+          <a href="comandos.html" aria-current="page">Comandos</a>
+          <a href="termos.html">Termos de Serviço</a>
+          <a href="privacidade.html">Privacidade</a>
+          <a href="https://discord.gg/nUdHQbaeDv" target="_blank" rel="noopener">Suporte</a>
+        </nav>
+        <a class="btn-primary header-cta" href="https://discord.com/oauth2/authorize?client_id=1577517231590473868&amp;scope=bot+applications.commands&amp;permissions=207872" target="_blank" rel="noopener">Adicionar ao servidor</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="legal-main">
+    <div class="container">
+      <article class="legal-article">
+        <header class="legal-header">
+          <h1>Guia de comandos</h1>
+          <p class="legal-updated">Tudo o que o Abaddon faz: dados no chat, comandos e os botões do painel.</p>
+        </header>
+
+        <nav class="legal-toc" aria-label="Índice das seções">
+          <p class="legal-toc-title">Índice</p>
+          <ol class="legal-toc-list">
+            <li><a href="#secao-1">1. Começando</a></li>
+            <li><a href="#secao-2">2. Dados no chat</a></li>
+            <li><a href="#secao-3">3. Comandos de jogador</a></li>
+            <li><a href="#secao-4">4. Comandos do mestre</a></li>
+            <li><a href="#secao-5">5. Botões do painel</a></li>
+            <li><a href="#secao-6">6. Como funciona a ordem de jogada</a></li>
+            <li><a href="#secao-7">7. Bom saber</a></li>
+          </ol>
+        </nav>
+
+        <div class="legal-content guide-content">
+          <section id="secao-1" class="legal-section">
+            <h2>1. Começando</h2>
+            <ol>
+              <li>Adicione o Abaddon ao seu servidor.</li>
+              <li>Cada jogador usa <code>/vincular nome</code> para registrar o personagem.</li>
+              <li>O mestre usa <code>/ordem</code> e todos rolam a iniciativa no chat.</li>
+              <li>O mestre aperta ▶️ e a rodada começa.</li>
+            </ol>
+          </section>
+
+          <section id="secao-2" class="legal-section">
+            <h2>2. Dados no chat</h2>
+            <p>Mande uma mensagem que comece com uma expressão de dados e o Abaddon responde com o total e cada dado. Não precisa de comando. A sintaxe é a mesma do Rollem.</p>
+            <table class="guide-table">
+              <thead>
+                <tr>
+                  <th scope="col">Você manda</th>
+                  <th scope="col">O que acontece</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>1d20+5</code></td>
+                  <td>Rola e soma. Vale <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> e parênteses, como <code>(2d6+4)*2</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>2d20kh1</code></td>
+                  <td>Vantagem: rola dois e fica com o maior. <code>kl1</code> fica com o menor.</td>
+                </tr>
+                <tr>
+                  <td><code>4d6kh3</code></td>
+                  <td>Rola quatro e mantém os três maiores.</td>
+                </tr>
+                <tr>
+                  <td><code>2#d20</code></td>
+                  <td>Repete a rolagem duas vezes, uma linha para cada.</td>
+                </tr>
+                <tr>
+                  <td><code>1d6!</code></td>
+                  <td>Dado que explode: tirou o máximo, rola mais um.</td>
+                </tr>
+                <tr>
+                  <td><code>2d6r1</code></td>
+                  <td>Rola de novo os dados que saírem 1.</td>
+                </tr>
+                <tr>
+                  <td><code>3d10&gt;=7</code></td>
+                  <td>Conta sucessos: quantos dados saíram 7 ou mais.</td>
+                </tr>
+                <tr>
+                  <td><code>1d20+5&gt;=15</code></td>
+                  <td>Compara o total e diz se foi sucesso ou falha.</td>
+                </tr>
+                <tr>
+                  <td><code>1d20 ataque</code></td>
+                  <td>O texto depois da expressão vira comentário na resposta.</td>
+                </tr>
+                <tr>
+                  <td><code>4dF</code> e <code>d%</code></td>
+                  <td>Dados Fate e d100.</td>
+                </tr>
+                <tr>
+                  <td><code>&amp;2+2</code></td>
+                  <td>Faz a conta sem dados.</td>
+                </tr>
+              </tbody>
+            </table>
+            <ul>
+              <li>A resposta destaca a mensagem só para quem rolou. Ninguém mais é notificado.</li>
+              <li>Máximos e mínimos naturais saem em negrito; dados descartados saem riscados.</li>
+              <li>Mensagens que não começam com uma expressão, como <code>rolo 1d20</code>, são ignoradas.</li>
+              <li>Limites: até 100 dados por termo, 500 dados por mensagem e dados de 2 a 1000 faces. Fora disso o Abaddon responde com ❌ e o motivo.</li>
+            </ul>
+          </section>
+
+          <section id="secao-3" class="legal-section">
+            <h2>3. Comandos de jogador</h2>
+            <p>As respostas destes comandos aparecem só para quem usou e somem sozinhas depois de alguns segundos.</p>
+            <table class="guide-table">
+              <thead>
+                <tr>
+                  <th scope="col">Comando</th>
+                  <th scope="col">O que faz</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>/rolar expressao</code></td>
+                  <td>Rola a expressão, com a mesma sintaxe do chat. A resposta é pública.</td>
+                </tr>
+                <tr>
+                  <td><code>/vincular nome</code></td>
+                  <td>Registra mais um personagem seu neste servidor (até 10).</td>
+                </tr>
+                <tr>
+                  <td><code>/desvincular</code></td>
+                  <td>Mostra os seus personagens para você escolher qual remover.</td>
+                </tr>
+                <tr>
+                  <td><code>/listar</code></td>
+                  <td>Lista os seus personagens, com ⭐ no principal deste chat.</td>
+                </tr>
+                <tr>
+                  <td><code>/principal</code></td>
+                  <td>Escolhe o personagem principal deste chat: com dois ou mais personagens, é com ele que você entra na ordem ao rolar.</td>
+                </tr>
+                <tr>
+                  <td><code>/sair</code></td>
+                  <td>Tira você da ordem de jogada do chat.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="secao-4" class="legal-section">
+            <h2>4. Comandos do mestre</h2>
+            <table class="guide-table">
+              <thead>
+                <tr>
+                  <th scope="col">Comando</th>
+                  <th scope="col">O que faz</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>/mestre [mesa] [jogador]</code></td>
+                  <td>Registra o mestre fixo deste chat e, com <code>mesa</code>, dá nome à mesa. Com <code>jogador</code>, passa o posto para outra pessoa.</td>
+                </tr>
+                <tr>
+                  <td><code>/ordem [pois]</code></td>
+                  <td>Abre a ordem de jogada no chat e chama todos para rolar a iniciativa. <code>pois</code> são pontos de interesse separados por vírgula.</td>
+                </tr>
+                <tr>
+                  <td><code>/rerolar jogador</code></td>
+                  <td>A próxima rolagem desse jogador vira a nova iniciativa dele, mesmo com a rodada em andamento.</td>
+                </tr>
+                <tr>
+                  <td><code>/remover personagem</code></td>
+                  <td>Tira um personagem ou NPC da ordem.</td>
+                </tr>
+                <tr>
+                  <td><code>/posicao personagem nova_posicao</code></td>
+                  <td>Move o personagem para a posição escolhida (1 é o primeiro).</td>
+                </tr>
+                <tr>
+                  <td><code>/modificar-dados personagem [valor]</code></td>
+                  <td>Troca a iniciativa de uma linha e a reposiciona. Sem <code>valor</code>, a linha fica <code>[--]</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>/vincular nome jogador</code></td>
+                  <td>Vincula um personagem a outra pessoa.</td>
+                </tr>
+                <tr>
+                  <td><code>/desvincular jogador</code></td>
+                  <td>Remove um personagem de outra pessoa.</td>
+                </tr>
+                <tr>
+                  <td><code>/principal jogador</code></td>
+                  <td>Escolhe o personagem principal de outra pessoa neste chat.</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>Mestre de um chat é quem foi registrado com <code>/mestre</code>, quem abriu a ordem que está em andamento ou quem tem a permissão Gerenciar Mensagens no canal.</p>
+          </section>
+
+          <section id="secao-5" class="legal-section">
+            <h2>5. Botões do painel</h2>
+            <p>O painel da ordem de jogada tem oito botões. Quando o botão dá certo, o resultado aparece direto no painel.</p>
+            <table class="guide-table guide-table--buttons">
+              <thead>
+                <tr>
+                  <th scope="col">Botão</th>
+                  <th scope="col">Quem usa</th>
+                  <th scope="col">O que faz</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>⏪</td>
+                  <td>Mestre</td>
+                  <td>Volta um turno.</td>
+                </tr>
+                <tr>
+                  <td>▶️</td>
+                  <td>Mestre</td>
+                  <td>Ordena por iniciativa e começa a rodada 1. Com a entrada reaberta, fecha a entrada e a rodada segue.</td>
+                </tr>
+                <tr>
+                  <td>⏩</td>
+                  <td>Mestre ou o jogador da vez</td>
+                  <td>Passa o turno. A rodada sobe depois do último.</td>
+                </tr>
+                <tr>
+                  <td>👤</td>
+                  <td>Mestre</td>
+                  <td>Adiciona um NPC. O Abaddon rola a iniciativa dele em segredo e o coloca na posição certa.</td>
+                </tr>
+                <tr>
+                  <td>🩸</td>
+                  <td>Mestre (qualquer linha) ou jogador (a própria)</td>
+                  <td>Escreve o estado atual, como <code>MACHUCADO</code>. Vazio limpa.</td>
+                </tr>
+                <tr>
+                  <td>🔎</td>
+                  <td>Mestre ou quem está na ordem</td>
+                  <td>Edita os pontos de interesse, um por linha.</td>
+                </tr>
+                <tr>
+                  <td>➕</td>
+                  <td>Mestre</td>
+                  <td>Reabre a entrada para quem chegou depois: quem ainda não está na ordem entra ao rolar.</td>
+                </tr>
+                <tr>
+                  <td>❌</td>
+                  <td>Mestre</td>
+                  <td>Encerra a sessão. O painel fica no chat como histórico, sem botões.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="secao-6" class="legal-section">
+            <h2>6. Como funciona a ordem de jogada</h2>
+            <ol>
+              <li><strong>Coleta.</strong> O mestre usa <code>/ordem</code>. Cada jogador com personagem vinculado rola no chat e entra com o resultado como iniciativa. Rolar de novo troca o valor.</li>
+              <li><strong>Início.</strong> O mestre aperta ▶️: o painel ordena do maior para o menor e trava as iniciativas. A partir daí, rolar dados não mexe mais no painel.</li>
+              <li><strong>Rodadas.</strong> ⏩ passa o turno e ⏪ volta. O painel chama quem é a vez e acompanha o fim da conversa.</li>
+              <li><strong>Quem chegou atrasado.</strong> O mestre aperta ➕, a pessoa rola e entra na posição da iniciativa dela, sem tirar a vez de ninguém. O ▶️ fecha a entrada.</li>
+              <li><strong>Fim.</strong> O mestre aperta ❌ e o painel fica como histórico.</li>
+            </ol>
+            <p>Quem rola sem personagem vinculado durante a coleta recebe uma dica para usar <code>/vincular</code>.</p>
+          </section>
+
+          <section id="secao-7" class="legal-section">
+            <h2>7. Bom saber</h2>
+            <ul>
+              <li>Cada servidor tem os próprios dados: personagens são por servidor; mesas, principais e ordens de jogada são por chat.</li>
+              <li>Cada jogador ocupa no máximo uma linha da ordem. Para trocar de personagem, o mestre usa <code>/remover</code> e o jogador rola de novo.</li>
+              <li>Só a abertura da ordem chama todos; depois o Abaddon notifica apenas quem é a vez.</li>
+              <li>Ficou com dúvida? Fale com a gente no <a href="https://discord.gg/nUdHQbaeDv" target="_blank" rel="noopener">servidor de suporte</a>.</li>
+            </ul>
+          </section>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-links">
+        <span class="footer-brand">Abaddon · bot de Discord para RPG de mesa</span>
+        <span class="footer-sep footer-sep--first" aria-hidden="true">·</span>
+        <a href="comandos.html">Comandos</a>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a href="termos.html">Termos de Serviço</a>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a href="privacidade.html">Política de Privacidade</a>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a href="https://discord.gg/nUdHQbaeDv" target="_blank" rel="noopener">Suporte</a>
+      </div>
+      <p class="footer-disclaimer">Abaddon não é afiliado ao Discord. Discord é marca da Discord Inc.</p>
+    </div>
+  </footer>
+</body>
+</html>
