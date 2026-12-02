@@ -1,6 +1,6 @@
 """Gera os pacotes .zip para subir na Discloud.
 
-    python tools/empacotar.py               -> _deploy/ayla-bot.zip e _deploy/ayla-site.zip
+    python tools/empacotar.py               -> _deploy/abaddon-bot.zip e _deploy/abaddon-site.zip
     python tools/empacotar.py --com-dados   -> inclui no pacote do bot uma cópia do banco local
 
 O pacote do bot leva só o necessário para rodar: `bot/`, `main.py`, `requirements.txt` e
@@ -58,7 +58,7 @@ def pack_bot(with_data: bool) -> Path:
     for name in BOT_FILES:
         if not (ROOT / name).is_file():
             raise SystemExit(f"Faltou {name} na raiz do projeto.")
-    target = OUTPUT / "ayla-bot.zip"
+    target = OUTPUT / "abaddon-bot.zip"
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         for name in BOT_FILES:
             add(archive, ROOT / name, name)
@@ -79,7 +79,7 @@ def pack_site() -> Path | None:
     site = ROOT / "site"
     if not (site / "index.html").is_file() or not (site / "discloud.config").is_file():
         return None
-    target = OUTPUT / "ayla-site.zip"
+    target = OUTPUT / "abaddon-site.zip"
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in iter_files(site):
             add(archive, path, path.relative_to(site).as_posix())
