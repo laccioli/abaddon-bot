@@ -1,4 +1,5 @@
-"""Estrutura da view persistente do painel.
+"""Estrutura da view persistente do painel e, na v4.3, as
+funções puras, a view e o modal do ``/editar``.
 
 A ``View`` do discord.py precisa de um loop rodando para ser criada: todos os testes que a
 instanciam são ``async``. Nada de rede nem de Discord: o serviço é um objeto falso.
@@ -6,12 +7,20 @@ instanciam são ``async``. Nada de rede nem de Discord: o serviço é um objeto 
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from unittest.mock import AsyncMock, MagicMock
+
 import discord
 import pytest
+import pytest_asyncio
 
+import bot.cogs.characters as characters_cog
+from bot.domain.models import MAX_NAME_LENGTH, Character
 from bot.ui.views import (
     END_ID,
+    EPHEMERAL_TIMEOUT,
     EPHEMERAL_TTL,
+    EditCharacterView,
     HINT_NO_CHARACTER,
     HINT_TTL,
     LIST_TTL,
@@ -24,7 +33,12 @@ from bot.ui.views import (
     STATE_ID,
     TRACKER_BUTTONS,
     TRACKER_CUSTOM_IDS,
+    RenameModal,
     TrackerView,
+    cancel_background_tasks,
+    normalize_name,
+    rename_confirmation,
+    rename_problem,
 )
 
 EXPECTED_BUTTONS = (
@@ -226,3 +240,525 @@ async def test_each_button_individually(emoji: str, custom_id: str) -> None:
     assert button.style == discord.ButtonStyle.secondary
     assert button.label is None
     assert button.disabled is False
+
+
+# --------------------------------------------------------------------------- #
+# v4.3: /editar. Funções puras
+# --------------------------------------------------------------------------- #
+
+NOT_LINKED = "Esse personagem não está mais vinculado."
+
+
+def chars(*names: str, owner: int = 10, guild: int = 1) -> list[Character]:
+    """Personagens com ids 1, 2, 3... na ordem dos nomes."""
+    return [
+        Character(id=index, guild_id=guild, owner_user_id=owner, name=name)
+        for index, name in enumerate(names, start=1)
+    ]
+
+
+def esc(text: str) -> str:
+    return discord.utils.escape_markdown(text)
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("Ethan", "Ethan"),
+        ("  Ethan  ", "Ethan"),
+        ("Ethan   da    Silva", "Ethan da Silva"),
+        ("\tEthan\n Silva \n", "Ethan Silva"),
+        ("", ""),
+        ("   ", ""),
+    ],
+)
+def test_normalize_name(raw: str, expected: str) -> None:
+    assert normalize_name(raw) == expected
+
+
+def test_normalize_name_is_the_same_object_in_the_cog() -> None:
+    assert characters_cog.normalize_name is normalize_name
+
+
+def test_rename_problem_character_not_in_owned_comes_first() -> None:
+    owned = chars("Ethan", "Bruna")
+    assert rename_problem(owned, 99, "Qualquer") == NOT_LINKED
+    # Vem antes de qualquer outra regra (nome vazio, longo, igual a outro).
+    assert rename_problem(owned, 99, "") == NOT_LINKED
+    assert rename_problem(owned, 99, "x" * (MAX_NAME_LENGTH + 1)) == NOT_LINKED
+    assert rename_problem(owned, 99, "Bruna") == NOT_LINKED
+    assert rename_problem([], 1, "Ethan") == NOT_LINKED
+
+
+def test_rename_problem_not_in_owned_ignores_owner_label() -> None:
+    assert rename_problem(chars("Ethan"), 5, "Novo", owner_label="<@7>") == NOT_LINKED
+
+
+@pytest.mark.parametrize("name", ["", "x" * (MAX_NAME_LENGTH + 1), "x" * 500])
+def test_rename_problem_length_out_of_range(name: str) -> None:
+    expected = f"O nome precisa ter de 1 a {MAX_NAME_LENGTH} caracteres."
+    assert expected == "O nome precisa ter de 1 a 80 caracteres."
+    assert rename_problem(chars("Ethan", "Bruna"), 1, name) == expected
+    assert rename_problem(chars("Ethan", "Bruna"), 1, name, owner_label="<@7>") == expected
+
+
+@pytest.mark.parametrize("name", ["x", "x" * MAX_NAME_LENGTH])
+def test_rename_problem_length_limits_are_accepted(name: str) -> None:
+    assert rename_problem(chars("Ethan", "Bruna"), 1, name) is None
+
+
+def test_rename_problem_identical_to_the_current_name() -> None:
+    owned = chars("Ethan", "Bruna")
+    assert rename_problem(owned, 1, "Ethan") == "O nome já é **Ethan**: nada mudou."
+    assert rename_problem(owned, 2, "Bruna") == "O nome já é **Bruna**: nada mudou."
+
+
+def test_rename_problem_identical_with_owner_label_has_the_same_text() -> None:
+    owned = chars("Ethan", "Bruna")
+    assert (
+        rename_problem(owned, 1, "Ethan", owner_label="<@7>")
+        == "O nome já é **Ethan**: nada mudou."
+    )
+
+
+def test_rename_problem_identical_escapes_markdown() -> None:
+    owned = chars("_Zed_*", "Bruna")
+    message = rename_problem(owned, 1, "_Zed_*")
+    assert message == f"O nome já é **{esc('_Zed_*')}**: nada mudou."
+    assert "\\_" in message
+
+
+def test_rename_problem_only_the_case_of_the_own_name_returns_none() -> None:
+    owned = chars("ethan", "Bruna")
+    assert rename_problem(owned, 1, "Ethan") is None
+    assert rename_problem(owned, 1, "ETHAN", owner_label="<@7>") is None
+
+
+def test_rename_problem_duplicate_of_another_character() -> None:
+    owned = chars("Ethan", "Bruna")
+    assert rename_problem(owned, 1, "Bruna") == "❌ Você já tem outro personagem chamado **Bruna**."
+    assert rename_problem(owned, 1, "bruna") == "❌ Você já tem outro personagem chamado **Bruna**."
+    assert rename_problem(owned, 2, "ETHAN") == "❌ Você já tem outro personagem chamado **Ethan**."
+
+
+def test_rename_problem_duplicate_names_the_stored_spelling_of_the_other() -> None:
+    owned = chars("Ethan", "BrUnA")
+    message = rename_problem(owned, 1, "bruna")
+    assert message == "❌ Você já tem outro personagem chamado **BrUnA**."
+
+
+def test_rename_problem_duplicate_with_owner_label() -> None:
+    owned = chars("Ethan", "Bruna")
+    assert (
+        rename_problem(owned, 1, "bruna", owner_label="<@7>")
+        == "❌ <@7> já tem outro personagem chamado **Bruna**."
+    )
+
+
+def test_rename_problem_duplicate_escapes_markdown() -> None:
+    owned = chars("Ethan", "b_c_*")
+    message = rename_problem(owned, 1, "B_C_*")
+    assert message == f"❌ Você já tem outro personagem chamado **{esc('b_c_*')}**."
+    assert "\\_" in message
+
+
+def test_rename_problem_identical_comes_before_duplicate() -> None:
+    # Dois personagens com o mesmo nome por casefold (não deveria existir no banco, mas a função
+    # é pura): o nome idêntico ao atual vence a regra do duplicado.
+    owned = chars("Ethan", "ethan")
+    assert rename_problem(owned, 1, "Ethan") == "O nome já é **Ethan**: nada mudou."
+
+
+def test_rename_problem_does_not_compare_with_itself_by_casefold() -> None:
+    owned = chars("Ethan")
+    assert rename_problem(owned, 1, "eTHAN") is None
+
+
+def test_rename_problem_free_name_returns_none() -> None:
+    owned = chars("Ethan", "Bruna")
+    assert rename_problem(owned, 1, "Carla") is None
+    assert rename_problem(owned, 1, "Carla", owner_label="<@7>") is None
+
+
+def test_rename_confirmation_without_owner_label() -> None:
+    assert rename_confirmation("ethan", "Ethan") == "✏️ **ethan** agora se chama **Ethan**."
+
+
+def test_rename_confirmation_with_owner_label() -> None:
+    assert (
+        rename_confirmation("ethan", "Ethan", owner_label="<@7>")
+        == "✏️ Personagem de <@7>: **ethan** agora se chama **Ethan**."
+    )
+
+
+def test_rename_confirmation_escapes_markdown() -> None:
+    text = rename_confirmation("a*b", "c_d_")
+    assert text == f"✏️ **{esc('a*b')}** agora se chama **{esc('c_d_')}**."
+    assert "\\*" in text and "\\_" in text
+    text = rename_confirmation("a*b", "c_d_", owner_label="<@7>")
+    assert text == f"✏️ Personagem de <@7>: **{esc('a*b')}** agora se chama **{esc('c_d_')}**."
+
+
+# --------------------------------------------------------------------------- #
+# v4.3: EditCharacterView
+# --------------------------------------------------------------------------- #
+
+
+class FakeRepo:
+    """Repositório falso do /editar: ``list_by_owner`` e ``rename`` gravam o que receberam."""
+
+    def __init__(self, owned: list[Character], rename_result: bool = True) -> None:
+        self.owned = list(owned)
+        self.rename_result = rename_result
+        self.listed: list[tuple[int, int]] = []
+        self.renames: list[tuple[int, int, int, str]] = []
+
+    async def list_by_owner(
+        self, guild_id: int, user_id: int, *, channel_id: int | None = None
+    ) -> list[Character]:
+        self.listed.append((guild_id, user_id))
+        return list(self.owned)
+
+    async def rename(self, guild_id: int, user_id: int, character_id: int, name: str) -> bool:
+        self.renames.append((guild_id, user_id, character_id, name))
+        return self.rename_result
+
+
+class FakeRenameService:
+    def __init__(self, changed: int = 1) -> None:
+        self.calls: list[tuple[int, int, str]] = []
+        self.changed = changed
+
+    async def rename_character(self, guild_id: int, character_id: int, name: str) -> int:
+        self.calls.append((guild_id, character_id, name))
+        return self.changed
+
+
+def make_interaction() -> MagicMock:
+    interaction = MagicMock()
+    interaction.response.is_done.return_value = False
+    interaction.response.send_message = AsyncMock()
+    interaction.response.send_modal = AsyncMock()
+    interaction.response.edit_message = AsyncMock()
+    interaction.response.defer = AsyncMock()
+    interaction.followup.send = AsyncMock()
+    interaction.delete_original_response = AsyncMock()
+    return interaction
+
+
+def shown_texts(interaction: MagicMock) -> list[str]:
+    """Todo texto mostrado ao usuário por qualquer via de resposta."""
+    texts: list[str] = []
+    for mock in (
+        interaction.response.send_message,
+        interaction.response.edit_message,
+        interaction.followup.send,
+    ):
+        for call in mock.await_args_list:
+            content = call.kwargs.get("content", call.args[0] if call.args else None)
+            if isinstance(content, str):
+                texts.append(content)
+    return texts
+
+
+@pytest_asyncio.fixture(autouse=True)
+async def _cancel_background() -> AsyncIterator[None]:
+    """As respostas efêmeras agendam a própria exclusão (``sleep``): cancela no fim."""
+    yield
+    cancel_background_tasks()
+
+
+def make_edit_view(owned: list[Character], **kwargs) -> EditCharacterView:  # type: ignore[no-untyped-def]
+    return EditCharacterView(
+        FakeRepo(owned),  # type: ignore[arg-type]
+        guild_id=1,
+        user_id=10,
+        owned=owned,
+        **kwargs,
+    )
+
+
+async def test_edit_view_is_a_view_with_a_single_select() -> None:
+    view = make_edit_view(chars("Ethan", "Bruna"))
+    assert isinstance(view, discord.ui.View)
+    assert isinstance(view.select, discord.ui.Select)
+    assert view.children == [view.select]
+
+
+async def test_edit_view_select_has_one_option_per_character() -> None:
+    owned = chars("Ethan", "Bruna", "Carla")
+    view = make_edit_view(owned)
+    assert [(o.label, o.value) for o in view.select.options] == [
+        ("1. Ethan", "1"),
+        ("2. Bruna", "2"),
+        ("3. Carla", "3"),
+    ]
+
+
+async def test_edit_view_option_values_are_the_character_ids() -> None:
+    owned = [
+        Character(id=42, guild_id=1, owner_user_id=10, name="Ethan"),
+        Character(id=7, guild_id=1, owner_user_id=10, name="Bruna"),
+    ]
+    view = make_edit_view(owned)
+    assert [(o.label, o.value) for o in view.select.options] == [
+        ("1. Ethan", "42"),
+        ("2. Bruna", "7"),
+    ]
+
+
+async def test_edit_view_with_a_single_character_still_has_the_select() -> None:
+    view = make_edit_view(chars("Ethan"))
+    assert [(o.label, o.value) for o in view.select.options] == [("1. Ethan", "1")]
+
+
+async def test_edit_view_placeholder() -> None:
+    assert make_edit_view(chars("Ethan")).select.placeholder == "Personagem para editar…"
+
+
+async def test_edit_view_select_takes_exactly_one_value() -> None:
+    select = make_edit_view(chars("Ethan", "Bruna")).select
+    assert (select.min_values, select.max_values) == (1, 1)
+
+
+async def test_edit_view_has_at_most_25_options() -> None:
+    owned = chars(*[f"Personagem {n}" for n in range(1, 31)])
+    view = make_edit_view(owned)
+    assert len(view.select.options) == 25
+    assert view.select.options[0].label == "1. Personagem 1"
+    assert view.select.options[-1].label == "25. Personagem 25"
+
+
+async def test_edit_view_timeout_is_the_ephemeral_timeout() -> None:
+    assert make_edit_view(chars("Ethan")).timeout == EPHEMERAL_TIMEOUT
+
+
+async def test_edit_view_accepts_owner_label_and_service() -> None:
+    view = make_edit_view(chars("Ethan"), owner_label="<@7>", service=FakeRenameService())
+    assert len(view.select.options) == 1
+
+
+async def test_edit_view_select_opens_the_rename_modal() -> None:
+    owned = chars("Ethan", "Bruna")
+    view = make_edit_view(owned)
+    view.select._values = ["2"]  # o que o Discord entrega ao escolher a opção
+    interaction = make_interaction()
+    await view.select.callback(interaction)  # type: ignore[call-arg, arg-type]
+    interaction.response.send_modal.assert_awaited_once()
+    modal = interaction.response.send_modal.await_args.args[0]
+    assert isinstance(modal, RenameModal)
+    assert modal.name_input.default == "Bruna"
+    assert modal.title == "Editar personagem"
+    interaction.response.send_message.assert_not_awaited()
+
+
+# --------------------------------------------------------------------------- #
+# v4.3: RenameModal (estrutura)
+# --------------------------------------------------------------------------- #
+
+
+def make_modal(
+    owned: list[Character],
+    character_id: int = 1,
+    *,
+    repo: FakeRepo | None = None,
+    service: FakeRenameService | None = None,
+    owner_label: str | None = None,
+) -> tuple[RenameModal, FakeRepo]:
+    repo = repo if repo is not None else FakeRepo(owned)
+    character = next(c for c in owned if c.id == character_id)
+    modal = RenameModal(
+        repo,  # type: ignore[arg-type]
+        guild_id=1,
+        user_id=10,
+        character=character,
+        owned=owned,
+        owner_label=owner_label,
+        service=service,  # type: ignore[arg-type]
+    )
+    return modal, repo
+
+
+def submit_value(modal: RenameModal, text: str) -> None:
+    """Simula o que o Discord entrega no envio: o texto digitado no campo."""
+    modal.name_input._value = text
+
+
+async def test_rename_modal_title() -> None:
+    modal, _ = make_modal(chars("Ethan"))
+    assert isinstance(modal, discord.ui.Modal)
+    assert modal.title == "Editar personagem"
+
+
+async def test_rename_modal_name_input() -> None:
+    modal, _ = make_modal(chars("Ethan", "Bruna"), 2)
+    field = modal.name_input
+    assert isinstance(field, discord.ui.TextInput)
+    assert field.default == "Bruna"
+    assert field.max_length == MAX_NAME_LENGTH
+    assert field.min_length == 1
+    assert field.required is True
+    # O campo vai dentro de um `Label`, como nos outros modais do bot.
+    (wrapper,) = modal.children
+    assert isinstance(wrapper, discord.ui.Label)
+    assert wrapper.text == "Novo nome"
+    assert wrapper.component is field
+
+
+# --------------------------------------------------------------------------- #
+# v4.3: envio do modal (0.3.3)
+# --------------------------------------------------------------------------- #
+
+
+async def test_submit_success_renames_with_the_normalized_name() -> None:
+    modal, repo = make_modal(chars("ethan", "Bruna"))
+    submit_value(modal, "   Ethan    da   Silva ")
+    interaction = make_interaction()
+    await modal.on_submit(interaction)
+    assert repo.renames == [(1, 10, 1, "Ethan da Silva")]
+    assert shown_texts(interaction) == [rename_confirmation("ethan", "Ethan da Silva")]
+
+
+async def test_submit_success_confirmation_edits_the_select_message() -> None:
+    modal, repo = make_modal(chars("ethan"))
+    submit_value(modal, "Ethan")
+    interaction = make_interaction()
+    await modal.on_submit(interaction)
+    interaction.response.edit_message.assert_awaited_once()
+    assert interaction.response.edit_message.await_args.kwargs.get("view") is None
+    assert interaction.response.edit_message.await_args.kwargs["content"] == (
+        "✏️ **ethan** agora se chama **Ethan**."
+    )
+    assert repo.renames == [(1, 10, 1, "Ethan")]
+
+
+async def test_submit_success_with_owner_label() -> None:
+    modal, _ = make_modal(chars("ethan"), owner_label="<@7>")
+    submit_value(modal, "Ethan")
+    interaction = make_interaction()
+    await modal.on_submit(interaction)
+    assert shown_texts(interaction) == ["✏️ Personagem de <@7>: **ethan** agora se chama **Ethan**."]
+
+
+async def test_submit_reloads_the_owned_list_from_the_repository() -> None:
+    modal, repo = make_modal(chars("Ethan", "Bruna"))
+    submit_value(modal, "Carla")
+    await modal.on_submit(make_interaction())
+    assert repo.listed == [(1, 10)]
+
+
+async def test_submit_with_a_stale_list_uses_the_fresh_one() -> None:
+    # A lista do select tinha só o Ethan; enquanto isso apareceu uma Bruna no banco.
+    stale = chars("Ethan")
+    repo = FakeRepo(chars("Ethan", "Bruna"))
+    modal, _ = make_modal(stale, repo=repo)
+    submit_value(modal, "bruna")
+    interaction = make_interaction()
+    await modal.on_submit(interaction)
+    assert repo.renames == []
+    assert shown_texts(interaction) == ["❌ Você já tem outro personagem chamado **Bruna**."]
+
+
+async def test_submit_duplicate_does_not_rename() -> None:
+    service = FakeRenameService()
+    modal, repo = make_modal(chars("Ethan", "Bruna"), service=service)
+    submit_value(modal, "BRUNA")
+    interaction = make_interaction()
+    await modal.on_submit(interaction)
+    assert repo.renames == []
+    assert service.calls == []
+    assert shown_texts(interaction) == ["❌ Você já tem outro personagem chamado **Bruna**."]
+
+
+async def test_submit_duplicate_with_owner_label() -> None:
+    modal, repo = make_modal(chars("Ethan", "Bruna"), owner_label="<@7>")
+    submit_value(modal, "bruna")
+    interaction = make_interaction()
+    await modal.on_submit(interaction)
+    assert repo.renames == []
+    assert shown_texts(interaction) == ["❌ <@7> já tem outro personagem chamado **Bruna**."]
+
+
+async def test_submit_same_name_does_not_rename() -> None:
+    service = FakeRenameService()
+    modal, repo = make_modal(chars("Ethan"), service=service)
+    submit_value(modal, "  Ethan ")  # igual depois de normalizar
+    interaction = make_interaction()
+    await modal.on_submit(interaction)
+    assert repo.renames == []
+    assert service.calls == []
+    assert shown_texts(interaction) == ["O nome já é **Ethan**: nada mudou."]
+
+
+@pytest.mark.parametrize("typed", ["", "   ", "\t \n"])
+async def test_submit_empty_after_normalizing_does_not_rename(typed: str) -> None:
+    service = FakeRenameService()
+    modal, repo = make_modal(chars("Ethan"), service=service)
+    submit_value(modal, typed)
+    interaction = make_interaction()
+    await modal.on_submit(interaction)
+    assert repo.renames == []
+    assert service.calls == []
+    assert shown_texts(interaction) == [f"O nome precisa ter de 1 a {MAX_NAME_LENGTH} caracteres."]
+
+
+async def test_submit_when_repository_says_false_reports_not_linked() -> None:
+    service = FakeRenameService()
+    repo = FakeRepo(chars("Ethan"), rename_result=False)
+    modal, _ = make_modal(chars("Ethan"), repo=repo, service=service)
+    submit_value(modal, "Novo")
+    interaction = make_interaction()
+    await modal.on_submit(interaction)
+    assert repo.renames == [(1, 10, 1, "Novo")]
+    assert service.calls == []
+    assert shown_texts(interaction) == [NOT_LINKED]
+
+
+async def test_submit_when_character_vanished_from_the_repository() -> None:
+    service = FakeRenameService()
+    repo = FakeRepo([])  # foi desvinculado depois de o select abrir
+    modal, _ = make_modal(chars("Ethan"), repo=repo, service=service)
+    submit_value(modal, "Novo")
+    interaction = make_interaction()
+    await modal.on_submit(interaction)
+    assert repo.renames == []
+    assert service.calls == []
+    assert shown_texts(interaction) == [NOT_LINKED]
+
+
+async def test_submit_calls_the_service_only_on_success() -> None:
+    service = FakeRenameService()
+    modal, repo = make_modal(chars("ethan", "Bruna"), service=service)
+    submit_value(modal, "  Ethan  ")
+    await modal.on_submit(make_interaction())
+    assert repo.renames == [(1, 10, 1, "Ethan")]
+    assert service.calls == [(1, 1, "Ethan")]
+
+
+async def test_submit_service_receives_the_guild_and_character_id() -> None:
+    owned = [
+        Character(id=42, guild_id=1, owner_user_id=10, name="Ethan"),
+        Character(id=43, guild_id=1, owner_user_id=10, name="Bruna"),
+    ]
+    service = FakeRenameService()
+    modal, _ = make_modal(owned, 43, service=service)
+    submit_value(modal, "Carla")
+    await modal.on_submit(make_interaction())
+    assert service.calls == [(1, 43, "Carla")]
+
+
+async def test_submit_without_service_does_not_break() -> None:
+    modal, repo = make_modal(chars("ethan"), service=None)
+    submit_value(modal, "Ethan")
+    interaction = make_interaction()
+    await modal.on_submit(interaction)
+    assert repo.renames == [(1, 10, 1, "Ethan")]
+    assert shown_texts(interaction) == [rename_confirmation("ethan", "Ethan")]
+
+
+async def test_submit_confirmation_escapes_markdown() -> None:
+    modal, _ = make_modal(chars("a*b"))
+    submit_value(modal, "c_d_")
+    interaction = make_interaction()
+    await modal.on_submit(interaction)
+    assert shown_texts(interaction) == [rename_confirmation("a*b", "c_d_")]

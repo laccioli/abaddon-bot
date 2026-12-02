@@ -36,6 +36,17 @@ class CharacterRepository(Protocol):
         """
         ...
 
+    async def rename(self, guild_id: int, user_id: int, character_id: int, name: str) -> bool:
+        """Troca o nome do personagem (v4.3); `True` se trocou.
+
+        Só troca se o personagem é daquele dono naquele servidor e nenhum OUTRO personagem
+        do mesmo dono no servidor tem o mesmo nome (`strip` + `casefold`); o próprio pode
+        receber o mesmo nome com outra caixa. Nos outros casos (inclusive id inexistente)
+        devolve `False` sem alterar nada. Id, dono e principais (`channel_defaults`) não
+        mudam. O nome é gravado exatamente como recebido (quem chama já normalizou).
+        """
+        ...
+
     async def set_default(
         self, guild_id: int, user_id: int, character_id: int | None, *, channel_id: int
     ) -> bool:

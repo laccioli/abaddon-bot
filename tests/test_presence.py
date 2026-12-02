@@ -13,6 +13,10 @@ def test_version_is_a_dotted_number() -> None:
     assert re.fullmatch(r"\d+(\.\d+)+", bot.__version__)
 
 
+def test_version_is_4_3() -> None:
+    assert bot.__version__ == "4.3"
+
+
 def test_activity_shows_entry_command_and_version() -> None:
     activity = build_activity()
     assert isinstance(activity, discord.CustomActivity)

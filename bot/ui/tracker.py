@@ -220,6 +220,47 @@ class SceneService:
             return await self.publish(scene)
         return scene
 
+    async def rename_character(self, guild_id: int, character_id: int, name: str) -> int:
+        """Leva o novo nome do personagem às ordens abertas do servidor (v4.3). Pega os locks
+        sozinho: nunca chame segurando um deles.
+
+        Em toda ordem aberta de `guild_id`, toda linha com `character_id` passa a ter `name`;
+        a ordem é salva e o painel é editado no lugar, sem notificar ninguém. Qualquer fase.
+        NPCs e outros personagens não mudam, nem iniciativa, estado, posição ou vez.
+        Falha num painel vai para o log e não impede as outras ordens. Devolve em quantas
+        ordens mexeu.
+        """
+        changed = 0
+        scenes = await self.sessions.list_all()
+        for listed in scenes:
+            if listed.guild_id != guild_id:
+                continue
+            if not any(p.character_id == character_id for p in listed.participants):
+                continue
+            async with self.coordinator.lock(listed.channel_id):
+                # Recarrega dentro do lock: a ordem pode ter mudado desde o `list_all`.
+                scene = await self.sessions.get_by_channel(listed.channel_id)
+                if scene is None or scene.guild_id != guild_id:
+                    continue
+                rows = [p for p in scene.participants if p.character_id == character_id]
+                if not rows:
+                    continue
+                for participant in rows:
+                    participant.name = name
+                scene = await self.sessions.save(scene)
+                changed += 1
+                try:
+                    await self.refresh(scene)
+                except Exception:
+                    log.warning(
+                        "Não consegui atualizar o painel do canal %s depois de renomear o "
+                        "personagem %s.",
+                        scene.channel_id,
+                        character_id,
+                        exc_info=True,
+                    )
+        return changed
+
     async def close(self, scene: Scene) -> None:
         """O `❌`: o painel vira histórico (`ENCERRADO ✅`, sem botões) e a cena sai do banco.
 

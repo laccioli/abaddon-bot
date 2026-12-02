@@ -1,4 +1,4 @@
-"""Estrutura dos doze comandos de barra.
+"""Estrutura dos treze comandos de barra.
 
 Lê ``Classe.__cog_app_commands__`` sem instanciar nenhuma cog e sem tocar no Discord. Também
 confere, por leitura de texto dos ``.py`` de ``bot/``, que nenhum embed é usado.
@@ -21,7 +21,7 @@ BOT_DIR = Path(__file__).resolve().parent.parent / "bot"
 
 COG_COMMANDS = {
     DiceCog: {"rolar"},
-    CharactersCog: {"vincular", "desvincular", "listar", "principal"},
+    CharactersCog: {"vincular", "desvincular", "listar", "principal", "editar"},
     OrderCog: {"ordem", "rerolar", "remover", "posicao", "modificar-dados", "mestre", "sair"},
 }
 
@@ -32,6 +32,7 @@ PARAMETERS = {
     "desvincular": [("jogador", False)],
     "listar": [],
     "principal": [("jogador", False)],
+    "editar": [("jogador", False)],
     "ordem": [("pois", False)],
     "rerolar": [("jogador", True)],
     "remover": [("personagem", True)],
@@ -70,7 +71,7 @@ def param(command: app_commands.Command, name: str) -> app_commands.Parameter:  
 
 
 # --------------------------------------------------------------------------- #
-# Os doze comandos
+# Os treze comandos
 # --------------------------------------------------------------------------- #
 
 
@@ -79,15 +80,15 @@ def test_each_cog_declares_exactly_its_commands(cog_class: type, expected: set[s
     assert {command.name for command in commands_of(cog_class)} == expected
 
 
-def test_there_are_exactly_twelve_commands() -> None:
+def test_there_are_exactly_thirteen_commands() -> None:
     names = [command.name for cog_class in COG_COMMANDS for command in commands_of(cog_class)]
     assert sorted(names) == sorted(
         [
-            "rolar", "vincular", "desvincular", "listar", "principal",
+            "rolar", "vincular", "desvincular", "listar", "principal", "editar",
             "ordem", "rerolar", "remover", "posicao", "modificar-dados", "mestre", "sair",
         ]
     )
-    assert len(names) == len(set(names)) == 12
+    assert len(names) == len(set(names)) == 13
 
 
 @pytest.mark.parametrize("name", ["modificar-dados", "mestre", "sair"])
@@ -104,6 +105,31 @@ def test_principal_lives_in_characters_cog_with_optional_player() -> None:
     assert command.parent is None
     assert [(p.name, p.required) for p in command.parameters] == [("jogador", False)]
     assert command.guild_only is True
+
+
+def test_editar_lives_in_characters_cog_with_optional_player() -> None:
+    command = all_commands()["editar"]
+    assert command in commands_of(CharactersCog)
+    assert isinstance(command, app_commands.Command)
+    assert command.parent is None
+    assert command.guild_only is True
+    assert [(p.name, p.required) for p in command.parameters] == [("jogador", False)]
+    assert param(command, "jogador").type == discord.AppCommandOptionType.user
+    assert param(command, "jogador").autocomplete is False
+
+
+def test_editar_descriptions() -> None:
+    command = all_commands()["editar"]
+    assert command.description == (
+        "Muda o nome de um dos seus personagens (ou, se for o mestre, de um jogador)."
+    )
+    assert param(command, "jogador").description == (
+        "(Mestre) Jogador dono do personagem; vazio = você"
+    )
+
+
+def test_editar_method_exists_in_the_cog() -> None:
+    assert isinstance(CharactersCog.editar, app_commands.Command)
 
 
 # --------------------------------------------------------------------------- #
@@ -193,7 +219,7 @@ def test_vincular_has_name_and_optional_player() -> None:
     assert param(command, "jogador").required is False
 
 
-@pytest.mark.parametrize("name", ["desvincular", "principal"])
+@pytest.mark.parametrize("name", ["desvincular", "principal", "editar"])
 def test_commands_with_only_an_optional_player(name: str) -> None:
     command = all_commands()[name]
     assert [p.name for p in command.parameters] == ["jogador"]

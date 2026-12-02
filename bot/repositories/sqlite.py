@@ -324,6 +324,32 @@ class SqliteCharacterRepository:
                 )
         return removed > 0
 
+    async def rename(self, guild_id: int, user_id: int, character_id: int, name: str) -> bool:
+        """Troca o nome (v4.3) só se o personagem é daquele dono naquele servidor e nenhum
+        OUTRO personagem dele no servidor tem o mesmo nome (`strip` + `casefold`).
+
+        O próprio personagem pode receber o mesmo nome com outra caixa. Id, dono e principais
+        (`channel_defaults`) não mudam. Grava `name` exatamente como recebido.
+        """
+        key = _name_key(name)
+        async with self._database.transaction() as connection:
+            owned = await _owner_characters(connection, guild_id, user_id)
+            if not any(current.id == character_id for current in owned):
+                return False
+            if any(
+                current.id != character_id and _name_key(current.name) == key
+                for current in owned
+            ):
+                return False
+            cursor = await connection.execute(
+                "UPDATE characters SET name = ? "
+                "WHERE id = ? AND guild_id = ? AND owner_user_id = ?",
+                (name, character_id, guild_id, user_id),
+            )
+            updated = cursor.rowcount
+            await cursor.close()
+        return updated > 0
+
     async def set_default(
         self, guild_id: int, user_id: int, character_id: int | None, *, channel_id: int
     ) -> bool:

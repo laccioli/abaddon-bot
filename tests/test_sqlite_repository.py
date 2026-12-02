@@ -2188,3 +2188,201 @@ async def test_migration_to_v42_is_idempotent_and_keeps_new_data(v42_old_path: P
     assert table == GameTable(channel_id=CH, guild_id=1, gm_user_id=9, name="RPG TAL")
     assert raw_columns(v42_old_path, "characters").count("is_default") == 1
     assert owner_unique_indexes(v42_old_path) == []
+
+
+# --------------------------------------------------------------------------- #
+# v4.3: SqliteCharacterRepository.rename
+# --------------------------------------------------------------------------- #
+
+
+async def test_rename_changes_the_name_and_keeps_the_id(
+    characters: SqliteCharacterRepository,
+) -> None:
+    created = await characters.link(hero(name="Aria"))
+    assert created.id is not None
+    assert await characters.rename(1, 10, created.id, "Aria Nova") is True
+    found = await characters.list_by_owner(1, 10)
+    assert [(c.id, c.name) for c in found] == [(created.id, "Aria Nova")]
+
+
+async def test_rename_only_touches_the_chosen_character(
+    characters: SqliteCharacterRepository,
+) -> None:
+    first = await characters.link(hero(name="Aria"))
+    second = await characters.link(hero(name="Bruna"))
+    assert second.id is not None
+    assert await characters.rename(1, 10, second.id, "Carla") is True
+    found = await characters.list_by_owner(1, 10)
+    assert [(c.id, c.name) for c in found] == [(first.id, "Aria"), (second.id, "Carla")]
+
+
+async def test_rename_only_the_case_of_the_own_name_is_allowed(
+    characters: SqliteCharacterRepository,
+) -> None:
+    created = await characters.link(hero(name="ethan"))
+    assert created.id is not None
+    assert await characters.rename(1, 10, created.id, "Ethan") is True
+    assert [c.name for c in await characters.list_by_owner(1, 10)] == ["Ethan"]
+
+
+async def test_rename_to_the_exact_same_name_is_allowed(
+    characters: SqliteCharacterRepository,
+) -> None:
+    created = await characters.link(hero(name="Aria"))
+    assert created.id is not None
+    assert await characters.rename(1, 10, created.id, "Aria") is True
+    assert [c.name for c in await characters.list_by_owner(1, 10)] == ["Aria"]
+
+
+async def test_rename_stores_exactly_the_received_name(
+    characters: SqliteCharacterRepository,
+) -> None:
+    created = await characters.link(hero(name="Aria"))
+    assert created.id is not None
+    assert await characters.rename(1, 10, created.id, "ÉTHAN  da Silva_*") is True
+    assert [c.name for c in await characters.list_by_owner(1, 10)] == ["ÉTHAN  da Silva_*"]
+
+
+@pytest.mark.parametrize("duplicate", ["Bruna", "bruna", "BRUNA", "  bruna  ", "Bruna\t"])
+async def test_rename_to_another_characters_name_returns_false_and_changes_nothing(
+    characters: SqliteCharacterRepository, duplicate: str
+) -> None:
+    first = await characters.link(hero(name="Aria"))
+    await characters.link(hero(name="Bruna"))
+    assert first.id is not None
+    assert await characters.rename(1, 10, first.id, duplicate) is False
+    assert [c.name for c in await characters.list_by_owner(1, 10)] == ["Aria", "Bruna"]
+
+
+async def test_rename_duplicate_check_uses_casefold(
+    characters: SqliteCharacterRepository,
+) -> None:
+    first = await characters.link(hero(name="Aria"))
+    await characters.link(hero(name="Straße"))
+    assert first.id is not None
+    assert await characters.rename(1, 10, first.id, "STRASSE") is False
+    assert [c.name for c in await characters.list_by_owner(1, 10)] == ["Aria", "Straße"]
+
+
+async def test_rename_same_name_in_another_owner_does_not_block(
+    characters: SqliteCharacterRepository,
+) -> None:
+    mine = await characters.link(hero(owner=10, name="Aria"))
+    await characters.link(hero(owner=20, name="Bruna"))
+    assert mine.id is not None
+    assert await characters.rename(1, 10, mine.id, "bruna") is True
+    assert [c.name for c in await characters.list_by_owner(1, 10)] == ["bruna"]
+    assert [c.name for c in await characters.list_by_owner(1, 20)] == ["Bruna"]
+
+
+async def test_rename_same_name_in_another_guild_does_not_block(
+    characters: SqliteCharacterRepository,
+) -> None:
+    mine = await characters.link(hero(guild=1, name="Aria"))
+    await characters.link(hero(guild=2, name="Bruna"))
+    assert mine.id is not None
+    assert await characters.rename(1, 10, mine.id, "Bruna") is True
+    assert [c.name for c in await characters.list_by_owner(1, 10)] == ["Bruna"]
+    assert [c.name for c in await characters.list_by_owner(2, 10)] == ["Bruna"]
+
+
+async def test_rename_id_of_another_owner_returns_false_and_changes_nothing(
+    characters: SqliteCharacterRepository,
+) -> None:
+    theirs = await characters.link(hero(owner=20, name="Bruna"))
+    await characters.link(hero(owner=10, name="Aria"))
+    assert theirs.id is not None
+    assert await characters.rename(1, 10, theirs.id, "Invasor") is False
+    assert [c.name for c in await characters.list_by_owner(1, 20)] == ["Bruna"]
+    assert [c.name for c in await characters.list_by_owner(1, 10)] == ["Aria"]
+
+
+async def test_rename_id_of_another_guild_returns_false_and_changes_nothing(
+    characters: SqliteCharacterRepository,
+) -> None:
+    elsewhere = await characters.link(hero(guild=2, name="Bruna"))
+    assert elsewhere.id is not None
+    assert await characters.rename(1, 10, elsewhere.id, "Outra") is False
+    assert [c.name for c in await characters.list_by_owner(2, 10)] == ["Bruna"]
+
+
+async def test_rename_missing_id_returns_false(characters: SqliteCharacterRepository) -> None:
+    await characters.link(hero(name="Aria"))
+    assert await characters.rename(1, 10, 9999, "Outra") is False
+    assert [c.name for c in await characters.list_by_owner(1, 10)] == ["Aria"]
+
+
+async def test_rename_with_nothing_linked_returns_false(
+    characters: SqliteCharacterRepository,
+) -> None:
+    assert await characters.rename(1, 10, 1, "Aria") is False
+    assert await characters.list_by_owner(1, 10) == []
+
+
+async def test_rename_after_unlink_returns_false(characters: SqliteCharacterRepository) -> None:
+    created = await characters.link(hero(name="Aria"))
+    assert created.id is not None
+    assert await characters.unlink(1, 10, created.id) is True
+    assert await characters.rename(1, 10, created.id, "Outra") is False
+    assert await characters.list_by_owner(1, 10) == []
+
+
+async def test_rename_keeps_the_channel_default(characters: SqliteCharacterRepository) -> None:
+    first = await characters.link(hero(name="aria"))
+    await characters.link(hero(name="Bruna"))
+    assert first.id is not None
+    assert await characters.set_default(1, 10, first.id, channel_id=CH) is True
+    assert await characters.set_default(1, 10, first.id, channel_id=CH2) is True
+    assert await characters.rename(1, 10, first.id, "Aria") is True
+    assert await defaults_of(characters, channel=CH) == [("Aria", True), ("Bruna", False)]
+    assert await defaults_of(characters, channel=CH2) == [("Aria", True), ("Bruna", False)]
+    found = await characters.list_by_owner(1, 10, channel_id=CH)
+    assert found[0].id == first.id
+
+
+async def test_rename_keeps_the_owner_and_guild(characters: SqliteCharacterRepository) -> None:
+    created = await characters.link(hero(owner=10, guild=1, name="Aria"))
+    assert created.id is not None
+    assert await characters.rename(1, 10, created.id, "Nova") is True
+    found = (await characters.list_by_owner(1, 10))[0]
+    assert (found.guild_id, found.owner_user_id, found.id) == (1, 10, created.id)
+
+
+async def test_rename_failed_does_not_touch_the_default(
+    characters: SqliteCharacterRepository,
+) -> None:
+    first = await characters.link(hero(name="Aria"))
+    await characters.link(hero(name="Bruna"))
+    assert first.id is not None
+    await characters.set_default(1, 10, first.id, channel_id=CH)
+    assert await characters.rename(1, 10, first.id, "bruna") is False
+    assert await defaults_of(characters) == [("Aria", True), ("Bruna", False)]
+
+
+async def test_rename_allows_linking_the_old_name_again(
+    characters: SqliteCharacterRepository,
+) -> None:
+    created = await characters.link(hero(name="Aria"))
+    assert created.id is not None
+    assert await characters.rename(1, 10, created.id, "Nova") is True
+    again = await characters.link(hero(name="Aria"))
+    assert again.id != created.id
+    assert [c.name for c in await characters.list_by_owner(1, 10)] == ["Nova", "Aria"]
+
+
+async def test_rename_persists_after_reopen(tmp_path: Path) -> None:
+    path = str(tmp_path / "rename.sqlite3")
+    db = await SqliteDatabase.connect(path)
+    try:
+        repo = SqliteCharacterRepository(db)
+        created = await repo.link(hero(name="ethan"))
+        assert created.id is not None
+        assert await repo.rename(1, 10, created.id, "Ethan") is True
+    finally:
+        await db.close()
+    db = await SqliteDatabase.connect(path)
+    try:
+        found = await SqliteCharacterRepository(db).list_by_owner(1, 10)
+    finally:
+        await db.close()
+    assert [c.name for c in found] == ["Ethan"]
