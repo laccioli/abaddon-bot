@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AYLA · ordem de jogada e dados para RPG no Discord</title>
+  <meta name="description" content="Bot de Discord para mesas de RPG: rolagem de dados direto no chat e painel de ordem de jogada com botões.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="index.html">AYLA</a>
+      <div class="header-nav-group">
+        <nav class="site-nav" aria-label="Navegação principal">
+          <a href="index.html" aria-current="page">Início</a>
+          <a href="termos.html">Termos de Serviço</a>
+          <a href="privacidade.html">Privacidade</a>
+          <a href="https://discord.gg/CONVITE-DO-SUPORTE" target="_blank" rel="noopener">Suporte</a>
+        </nav>
+        <a class="btn-primary header-cta" href="https://discord.com/oauth2/authorize?client_id=1577517231590473868&amp;scope=bot+applications.commands&amp;permissions=207872" target="_blank" rel="noopener">Adicionar ao servidor</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1>AYLA</h1>
+          <p class="hero-lead">Ordem de jogada e dados para a sua mesa de RPG, direto no chat do Discord.</p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="https://discord.com/oauth2/authorize?client_id=1577517231590473868&amp;scope=bot+applications.commands&amp;permissions=207872" target="_blank" rel="noopener">Adicionar ao servidor</a>
+            <a class="btn-secondary" href="https://discord.gg/CONVITE-DO-SUPORTE" target="_blank" rel="noopener">Servidor de suporte</a>
+          </div>
+        </div>
+
+        <div class="chat-showcase">
+          <div class="chat-window-bar" aria-hidden="true">
+            <span class="window-dot window-dot--accent"></span>
+            <span class="window-dot"></span>
+            <span class="window-dot"></span>
+          </div>
+          <div class="chat-block">
+            <pre class="demo-pre" tabindex="0" aria-label="Demonstração do painel de ordem de jogada"><code><span class="demo-header-line">ORDEM DE JOGADA  |   RODADA #02  |  👉 PRÓXIMO A ROLAR: @Ethan</span>
+
+<span class="demo-turn-active"><span class="demo-arrow">-&gt;</span> Ethan                      [15]     |   (MACHUCADO)</span>
+   Lobo                       [12]     |
+   Olivia                     [09]     |
+   Noah                       [04]     |   (ESCONDIDO)
+
+<span class="demo-muted">[] dados         //      () estado atual</span>
+
+<span class="demo-header-line">PONTOS DE INTERESSE:</span>
+-  Porta trancada
+-  Alavanca na parede</code></pre>
+          </div>
+          <div class="chat-block">
+            <pre class="demo-pre" tabindex="0" aria-label="Exemplo de rolagem de dados no chat"><code>você:  2d20kh1+5 ataque
+AYLA:  <span class="demo-roll-total">` 23 `</span> ⟵ [18, 7] 2d20kh1+5 ataque</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="recursos-titulo">
+      <div class="container section-split">
+        <h2 id="recursos-titulo" class="section-heading">O que a AYLA faz</h2>
+        <dl class="command-ledger">
+          <div class="ledger-row ledger-row--lead">
+            <dt class="ledger-term">Dados no chat</dt>
+            <dd class="ledger-desc">Digite <code>1d20+5</code>, <code>4d6kh3</code> ou <code>3d10&gt;=7</code> direto na conversa. A sintaxe é a mesma do Rollem.</dd>
+          </div>
+          <div class="ledger-row">
+            <dt class="ledger-term">Ordem de jogada</dt>
+            <dd class="ledger-desc"><code>/ordem</code> abre a coleta; cada jogador entra ao rolar a iniciativa e o painel se organiza sozinho.</dd>
+          </div>
+          <div class="ledger-row">
+            <dt class="ledger-term">Painel com botões</dt>
+            <dd class="ledger-desc">Passar e voltar turno, adicionar NPC com rolagem secreta, marcar estados e pontos de interesse.</dd>
+          </div>
+          <div class="ledger-row">
+            <dt class="ledger-term">Mesa por chat</dt>
+            <dd class="ledger-desc">Cada chat pode ter seu mestre e cada jogador escolhe o personagem principal daquela mesa.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="home-section" aria-labelledby="comecar-titulo">
+      <div class="container section-split">
+        <h2 id="comecar-titulo" class="section-heading">Como começar</h2>
+        <ol class="setup-steps">
+          <li><span>Adicione a AYLA ao seu servidor.</span></li>
+          <li><span>Cada jogador usa <code>/vincular nome</code> para registrar o personagem.</span></li>
+          <li><span>O mestre usa <code>/ordem</code> e todos rolam a iniciativa no chat.</span></li>
+          <li><span>O mestre aperta ▶️ e a rodada começa.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="consent-strip">
+      <div class="container">
+        <p>Ao adicionar ou usar a AYLA você concorda com os <a href="termos.html">Termos de Serviço</a> e com a <a href="privacidade.html">Política de Privacidade</a>.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-links">
+        <span class="footer-brand">AYLA · bot de Discord para RPG de mesa</span>
+        <span class="footer-sep footer-sep--first" aria-hidden="true">·</span>
+        <a href="termos.html">Termos de Serviço</a>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a href="privacidade.html">Política de Privacidade</a>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a href="https://discord.gg/CONVITE-DO-SUPORTE" target="_blank" rel="noopener">Suporte</a>
+      </div>
+      <p class="footer-disclaimer">AYLA não é afiliada ao Discord. Discord é marca da Discord Inc.</p>
+    </div>
+  </footer>
+</body>
+</html>

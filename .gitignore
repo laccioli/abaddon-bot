@@ -1,0 +1,30 @@
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Ambiente virtual
+.venv/
+venv/
+
+# Banco de dados local
+data/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Pacotes de publicação e capturas de tela
+_deploy/
+temp/
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editores / SO
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
