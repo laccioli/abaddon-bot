@@ -11,6 +11,20 @@ Python 3.11 ou mais novo (desenvolvido e testado no 3.14) · discord.py 2.7 · a
 - [Rodar a sua própria cópia](#1-criar-o-app-no-discord) (seções 1 a 4)
 - [Rolagem de dados](#5-rolagem-de-dados) · [Comandos](#6-comandos) · [Fluxo da ordem de jogada](#7-fluxo-da-ordem-de-jogada)
 - [Hospedar na Discloud](#9-hospedar-na-discloud) · [Site](#10-site-termos-e-privacidade) · [Estrutura do repositório](#estrutura-do-repositório)
+- [Próximas funcionalidades](#próximas-funcionalidades)
+
+## Próximas funcionalidades
+
+Planejadas, **ainda não disponíveis**:
+
+- **Dashboard web** para personalizar a AYLA em cada servidor, sem depender de comandos.
+- **Novos recursos de servidor:**
+  - mensagem que atribui cargo pela reação com emoji;
+  - abertura de tickets;
+  - mensagens automáticas;
+  - mensagens com gatilho (respostas disparadas por palavras ou eventos).
+- **Integração com sites de fichas:** odr-forge e KoB Sheets.
+- E mais.
 
 ## 1. Criar o app no Discord
 
