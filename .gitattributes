@@ -1,0 +1,4 @@
+# Mantem LF em todos os textos, tambem no Windows (discloud.config e scripts rodam em Linux).
+* text=auto eol=lf
+*.png binary
+*.zip binary
