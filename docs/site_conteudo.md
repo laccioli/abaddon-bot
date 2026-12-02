@@ -11,6 +11,7 @@ Site estático de três páginas, em português do Brasil. Todo texto visível v
 | Link do servidor de suporte | `https://discord.gg/nUdHQbaeDv` |
 | Última atualização dos documentos | 2 de dezembro de 2026 |
 | Hospedagem do bot | Discloud |
+| Ícone do bot (avatar do Discord) | `assets/ayla-512.jpg`, `assets/ayla-128.jpg`, `assets/favicon.png`, `assets/apple-touch-icon.png` (já estão na pasta) |
 
 As permissões do convite (`permissions=207872`) são: Ver Canal, Enviar Mensagens, Gerenciar Mensagens, Ler Histórico de Mensagens e Mencionar @everyone.
 
@@ -34,29 +35,38 @@ Rodapé (igual nas três páginas): `AYLA · bot de Discord para RPG de mesa` ·
 - Botão principal: `Adicionar ao servidor`
 - Link secundário: `Servidor de suporte`
 
-**Demonstração** (bloco monoespaçado, é a cara do bot; reproduzir exatamente, com os espaços):
+**Demonstração: uma conversa do Discord** (é a cara do bot). Em vez de um bloco de terminal, a página mostra um trecho de chat **no visual do Discord** (tema escuro), montado em HTML e CSS, como se fosse um print de uma mesa jogando. Não é imagem: é marcação, com `aria-label="Exemplo de conversa no Discord com a AYLA"`.
 
-```text
-ORDEM DE JOGADA  |   RODADA #02  |  👉 PRÓXIMO A ROLAR: @Ethan
+Canal: `# mesa-de-sexta`
 
--> Ethan                      [15]     |   (MACHUCADO)
-   Lobo                       [12]     |
-   Olivia                     [09]     |
-   Noah                       [04]     |   (ESCONDIDO)
+Mensagens, nesta ordem (horários só ilustrativos):
 
-[] dados         //      () estado atual
-
-PONTOS DE INTERESSE:
--  Porta trancada
--  Alavanca na parede
-```
-
-E, ao lado ou abaixo, um exemplo de rolagem:
-
-```text
-você:  2d20kh1+5 ataque
-AYLA:  ` 23 ` ⟵ [18, 7] 2d20kh1+5 ataque
-```
+1. **Ethan** (avatar com a inicial `E`) — `Hoje às 21:04`
+   `2d20kh1+5 ataque`
+2. **AYLA** com o selo `APP` (avatar: `assets/ayla-128.jpg`) — `Hoje às 21:04`, em **resposta** à mensagem do Ethan (a linha de resposta acima mostra `@Ethan 2d20kh1+5 ataque`)
+   `'ataque', ` 23 ` ⟵ [18, ~~7~~] 2d20kh1 + 5`
+   (o ` 23 ` em código embutido, como o Discord mostra crases; o `7` riscado)
+3. **Olivia** (avatar com a inicial `O`) — `Hoje às 21:05`
+   `1d20+3`
+4. **AYLA** `APP` — `Hoje às 21:05`, em resposta à Olivia (`@Olivia 1d20+3`)
+   `` ` 17 ` ⟵ [14] 1d20 + 3``
+5. **AYLA** `APP` — `Hoje às 21:06`: o painel da ordem de jogada, exatamente assim:
+   - título (o Discord mostra como cabeçalho em negrito): `ORDEM DE JOGADA  |   RODADA #02  |  👉 PRÓXIMO A ROLAR: @Ethan` (com `PRÓXIMO A ROLAR:` sublinhado e `@Ethan` como menção)
+   - bloco de código (preservar os espaços):
+     ```text
+     -> Ethan                      [15]     |   (MACHUCADO)
+        Lobo                       [12]     |
+        Olivia                     [09]     |
+        Noah                       [04]     |   (ESCONDIDO)
+     ```
+   - linha em itálico: `[] dados         //      () estado atual`
+   - título menor: `🔍  PONTOS DE INTERESSE:`
+   - bloco de código:
+     ```text
+     -  Porta trancada
+     -  Alavanca na parede
+     ```
+   - duas fileiras de botões cinza, só com emoji, como no bot: primeira `⏪ ▶️ ⏩`; segunda `👤 🩸 🔎 ➕ ❌`. São decorativos (não clicáveis, fora da ordem de tabulação).
 
 **O que a AYLA faz** (quatro itens, cada um com título e uma frase):
 
