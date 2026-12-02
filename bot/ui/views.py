@@ -1,6 +1,6 @@
 """View persistente do painel (oito botões cinza, só com emoji) e as views/modais auxiliares:
-estado, pontos de interesse, NPC, escolha de personagem na coleta, `/desvincular` e
-`/principal`.
+estado, pontos de interesse, NPC, escolha de personagem na coleta, `/desvincular`,
+`/principal` e `/editar` (v4.3).
 
 Regra de concorrência: toda mutação da ordem roda dentro de
 `service.coordinator.lock(channel_id)`: carregar → alterar → salvar → atualizar o painel.
@@ -134,6 +134,11 @@ def _short(text: str, limit: int = _SELECT_LABEL_LIMIT) -> str:
 
 def _escape(text: str) -> str:
     return discord.utils.escape_markdown(text)
+
+
+def normalize_name(text: str) -> str:
+    """Espaços colapsados e `strip` (nomes de personagem: `/vincular` e `/editar`)."""
+    return " ".join(text.split())
 
 
 def is_gm(scene: Scene, user_id: int, permissions: discord.Permissions) -> bool:
@@ -959,6 +964,184 @@ class UnlinkView(discord.ui.View):
         # A mensagem do select vira a confirmação e some em `EPHEMERAL_TTL`.
         await interaction.response.edit_message(content=text, view=None)
         delete_original_later(interaction, EPHEMERAL_TTL)
+
+
+# --------------------------------------------------------------------------- /editar (v4.3)
+
+MSG_NOT_LINKED: Final[str] = "Esse personagem não está mais vinculado."
+
+
+def rename_problem(
+    owned: list[Character], character_id: int, name: str, *, owner_label: str | None = None
+) -> str | None:
+    """Por que `character_id` não pode passar a se chamar `name` (já normalizado), ou `None`.
+
+    Mudar só maiúsculas/minúsculas do próprio personagem é permitido: o duplicado é
+    conferido só contra os OUTROS personagens do dono.
+    """
+    current = next((character for character in owned if character.id == character_id), None)
+    if current is None:
+        return MSG_NOT_LINKED
+    if not 1 <= len(name) <= MAX_NAME_LENGTH:
+        return f"O nome precisa ter de 1 a {MAX_NAME_LENGTH} caracteres."
+    if name == current.name:
+        return f"O nome já é **{_escape(name)}**: nada mudou."
+    key = name.strip().casefold()
+    other = next(
+        (
+            character
+            for character in owned
+            if character.id != character_id and character.name.strip().casefold() == key
+        ),
+        None,
+    )
+    if other is not None:
+        whose = "Você já tem" if owner_label is None else f"{owner_label} já tem"
+        return f"❌ {whose} outro personagem chamado **{_escape(other.name)}**."
+    return None
+
+
+def rename_confirmation(old: str, new: str, *, owner_label: str | None = None) -> str:
+    """Confirmação do `/editar`."""
+    change = f"**{_escape(old)}** agora se chama **{_escape(new)}**."
+    if owner_label is None:
+        return f"✏️ {change}"
+    return f"✏️ Personagem de {owner_label}: {change}"
+
+
+class EditCharacterView(discord.ui.View):
+    """Select efêmero do `/editar`: ao escolher, abre o `RenameModal`. `user_id` é o DONO
+    dos personagens (quem usou o comando ou o `jogador` indicado pelo mestre)."""
+
+    def __init__(
+        self,
+        characters: CharacterRepository,
+        *,
+        guild_id: int,
+        user_id: int,
+        owned: list[Character],
+        owner_label: str | None = None,
+        service: SceneService | None = None,
+    ) -> None:
+        super().__init__(timeout=EPHEMERAL_TIMEOUT)
+        self.characters = characters
+        self.guild_id = guild_id
+        self.user_id = user_id
+        self.owned = owned
+        # `None` = o próprio usuário ("você"); senão, a menção do jogador alvo.
+        self.owner_label = owner_label
+        # Para levar o nome novo às ordens abertas; `None` = nenhuma ordem é atualizada.
+        self.service = service
+        options = [
+            discord.SelectOption(label=_short(f"{position}. {character.name}"), value=str(character.id))
+            for position, character in enumerate(owned[:25], start=1)
+            if character.id is not None
+        ]
+        select: discord.ui.Select[EditCharacterView] = discord.ui.Select(
+            placeholder="Personagem para editar…", options=options, min_values=1, max_values=1
+        )
+        select.callback = self._on_select  # type: ignore[method-assign]
+        self.select = select
+        self.add_item(select)
+
+    async def on_error(
+        self, interaction: Interaction, error: Exception, item: discord.ui.Item[Any], /
+    ) -> None:
+        await _report_error(interaction, error)
+
+    async def _on_select(self, interaction: Interaction) -> None:
+        character_id = int(self.select.values[0])
+        character = next((c for c in self.owned if c.id == character_id), None)
+        if character is None:
+            await reply_ephemeral(interaction, MSG_NOT_LINKED)
+            return
+        # A mensagem do select vira a confirmação quando o modal for enviado.
+        await interaction.response.send_modal(
+            RenameModal(
+                self.characters,
+                guild_id=self.guild_id,
+                user_id=self.user_id,
+                character=character,
+                owned=self.owned,
+                owner_label=self.owner_label,
+                service=self.service,
+            )
+        )
+
+
+class RenameModal(discord.ui.Modal):
+    """Modal do `/editar` com o nome atual preenchido (v4.3)."""
+
+    def __init__(
+        self,
+        characters: CharacterRepository,
+        *,
+        guild_id: int,
+        user_id: int,
+        character: Character,
+        owned: list[Character],
+        owner_label: str | None = None,
+        service: SceneService | None = None,
+    ) -> None:
+        super().__init__(title="Editar personagem")
+        self.characters = characters
+        self.guild_id = guild_id
+        self.user_id = user_id
+        self.character = character
+        self.character_id = character.id
+        self.owned = owned
+        self.owner_label = owner_label
+        self.service = service
+        # Mesmo formato dos outros modais (campo dentro de um `Label`), já usado em produção.
+        self.name_input: discord.ui.TextInput[RenameModal] = discord.ui.TextInput(
+            style=discord.TextStyle.short,
+            default=character.name,
+            required=True,
+            min_length=1,
+            max_length=MAX_NAME_LENGTH,
+        )
+        self.add_item(discord.ui.Label(text="Novo nome", component=self.name_input))
+
+    async def on_error(self, interaction: Interaction, error: Exception, /) -> None:
+        await _report_error(interaction, error)
+
+    async def _finish(self, interaction: Interaction, text: str) -> None:
+        """A mensagem do select vira `text` e some em `EPHEMERAL_TTL`; se não der para
+        editá-la, resposta efêmera comum."""
+        try:
+            await interaction.response.edit_message(content=text, view=None)
+        except discord.HTTPException:
+            log.warning("Não consegui editar a mensagem do /editar.", exc_info=True)
+        else:
+            delete_original_later(interaction, EPHEMERAL_TTL)
+            return
+        await reply_ephemeral(interaction, text)
+
+    async def on_submit(self, interaction: Interaction, /) -> None:
+        name = normalize_name(self.name_input.value)
+        character_id = self.character_id if self.character_id is not None else -1
+        # A lista do select pode estar velha: recarrega.
+        owned = await self.characters.list_by_owner(self.guild_id, self.user_id)
+        problem = rename_problem(owned, character_id, name, owner_label=self.owner_label)
+        if problem is not None:
+            await self._finish(interaction, problem)
+            return
+        old = next(c.name for c in owned if c.id == character_id)
+        if not await self.characters.rename(self.guild_id, self.user_id, character_id, name):
+            await self._finish(interaction, MSG_NOT_LINKED)
+            return
+        # Responde antes de mexer nos painéis (a interação tem 3 s para ser respondida).
+        await self._finish(
+            interaction, rename_confirmation(old, name, owner_label=self.owner_label)
+        )
+        if self.service is not None:
+            try:
+                await self.service.rename_character(self.guild_id, character_id, name)
+            except Exception:
+                log.exception(
+                    "Personagem %s renomeado, mas falhou a atualização das ordens abertas.",
+                    character_id,
+                )
 
 
 # --------------------------------------------------------------------------- /principal

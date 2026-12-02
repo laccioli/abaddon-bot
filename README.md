@@ -105,7 +105,7 @@ Ficou de fora da sintaxe do Rollem: `ore#`, `fortune#`, `s#`, agrupamentos e rol
 
 ## 6. Comandos
 
-São doze comandos. Jogador (respostas só para quem usou):
+São treze comandos. Jogador (respostas só para quem usou):
 
 | Comando | Efeito |
 | :-- | :-- |
@@ -114,9 +114,10 @@ São doze comandos. Jogador (respostas só para quem usou):
 | `/desvincular [jogador]` | Abre uma lista com os seus personagens; escolha qual remover. Com `jogador`, o **mestre** remove um personagem de outra pessoa. |
 | `/listar` | Lista, numerados, os seus personagens, com ⭐ no principal **deste chat**. Se o chat tem mesa com nome, o título mostra o nome da mesa. |
 | `/principal [jogador]` | Escolhe o personagem **principal deste chat**: quem tem dois ou mais entra na ordem com ele ao rolar, sem a pergunta. A opção "Nenhum (perguntar sempre)" desfaz. Em cada chat (mesa) o principal pode ser diferente. Com `jogador`, o **mestre** escolhe o principal de outra pessoa. |
+| `/editar [jogador]` | Muda o nome de um dos seus personagens: escolha qual numa lista e corrija o nome num formulário que já vem com o nome atual (serve para acertar maiúsculas, como `ethan` → `Ethan`). O personagem continua o mesmo (inclusive como principal), e o nome novo aparece na hora nas ordens de jogada abertas. Com `jogador`, o **mestre** renomeia um personagem de outra pessoa. |
 | `/sair` | Tira você da ordem de jogada do canal (em qualquer fase). |
 
-As respostas só para você (avisos, erros, confirmações) **somem sozinhas** em 8 segundos; o `/listar` e as listas de escolha (`/desvincular`, `/principal`, o seletor do 🩸) em 60 segundos. Depois de escolher, a lista vira a confirmação e some em 8 segundos.
+As respostas só para você (avisos, erros, confirmações) **somem sozinhas** em 8 segundos; o `/listar` e as listas de escolha (`/desvincular`, `/principal`, `/editar`, o seletor do 🩸) em 60 segundos. Depois de escolher, a lista vira a confirmação e some em 8 segundos.
 
 Mestre:
 
@@ -129,7 +130,7 @@ Mestre:
 | `/posicao personagem nova_posicao` | Move para a posição escolhida (1 = primeiro). Quem estava na vez continua na vez. Na coleta, o ▶️ reordena tudo por iniciativa, então o ajuste manual é para depois dele. |
 | `/modificar-dados personagem [valor]` | Troca o `[XX]` de uma linha (com autocomplete) e a reposiciona pela iniciativa nova; quem estava na vez continua na vez. Sem `valor`, a linha fica `[--]` no lugar onde está. Vale em qualquer fase. |
 
-"Mestre" de um chat é o mestre da **mesa** (`/mestre`), o mestre da ordem aberta no canal, ou quem tem **Gerenciar Mensagens** no canal. Vincular ou desvincular não mexe em quem já está numa ordem.
+"Mestre" de um chat é o mestre da **mesa** (`/mestre`), o mestre da ordem aberta no canal, ou quem tem **Gerenciar Mensagens** no canal. Com o parâmetro `jogador`, o mestre age sobre os personagens de outro jogador em `/vincular`, `/desvincular`, `/principal` e `/editar`. Vincular ou desvincular não mexe em quem já está numa ordem; `/editar` troca o nome também nas ordens abertas.
 
 **Cada servidor tem os próprios dados**: os personagens são por servidor (o mesmo jogador tem listas separadas em servidores diferentes); mesas, principais e ordens de jogada são por canal.
 

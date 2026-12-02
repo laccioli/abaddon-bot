@@ -1,5 +1,8 @@
-"""Comandos `/vincular`, `/desvincular`, `/listar` e `/principal` (vários personagens por
-jogador, com um principal opcional em cada chat).
+"""Comandos `/vincular`, `/desvincular`, `/listar`, `/principal` e `/editar` (vários
+personagens por jogador, com um principal opcional em cada chat).
+
+v4.3: `/editar` renomeia um personagem (mesmo id, mesmo principal) e leva o nome novo às
+ordens abertas.
 
 v4.2: o principal é salvo por canal (a mesa daquele chat), e o Mestre do canal pode gerenciar
 os personagens de outro jogador com o parâmetro `jogador` (`/vincular`, `/desvincular`,
@@ -21,7 +24,9 @@ from bot.ui.views import (
     EPHEMERAL_TTL,
     LIST_TTL,
     DefaultCharacterView,
+    EditCharacterView,
     UnlinkView,
+    normalize_name,
     reply_ephemeral,
 )
 
@@ -39,11 +44,6 @@ MSG_OTHER_NEEDS_GM: Final[str] = (
 )
 MSG_BOT_TARGET: Final[str] = "❌ Bots não têm personagens."
 DEFAULT_MARK: Final[str] = "⭐"
-
-
-def normalize_name(text: str) -> str:
-    """Espaços colapsados e `strip`."""
-    return " ".join(text.split())
 
 
 def _escape(text: str) -> str:
@@ -164,9 +164,11 @@ class CharactersCog(commands.Cog):
         existing = next((c for c in owned if c.name.strip().casefold() == key), None)
         whose = "Você já tem" if target.is_self else f"{target.label} já tem"
         if existing is not None:
-            await _reply(
-                interaction, f"{whose} **{_escape(existing.name)}** vinculado: nada mudou."
-            )
+            text = f"{whose} **{_escape(existing.name)}** vinculado: nada mudou."
+            if existing.name != name:
+                # v4.3: grafia diferente da gravada → aponta o `/editar`.
+                text += " Para mudar o nome, use `/editar`."
+            await _reply(interaction, text)
             return
         if len(owned) >= MAX_CHARACTERS_PER_USER:
             await _reply(
@@ -297,5 +299,45 @@ class CharactersCog(commands.Cog):
                 owned=owned,
                 channel_id=channel_id,
                 owner_label=target.label,
+            ),
+        )
+
+    @app_commands.command(
+        name="editar",
+        description="Muda o nome de um dos seus personagens (ou, se for o mestre, de um jogador).",
+    )
+    @app_commands.describe(jogador="(Mestre) Jogador dono do personagem; vazio = você")
+    @app_commands.guild_only()
+    async def editar(self, interaction: Interaction, jogador: discord.Member | None = None) -> None:
+        """v4.3: select dos personagens do alvo → modal com o nome atual → renomeia."""
+        guild_id = interaction.guild_id
+        if guild_id is None:
+            await _reply(interaction, MSG_GUILD_ONLY)
+            return
+        target = await self._resolve_target(interaction, jogador)
+        if target is None:
+            return
+        owned = await self.characters.list_by_owner(guild_id, target.user_id)
+        if not owned:
+            await _reply(
+                interaction,
+                "Você não tem nenhum personagem vinculado."
+                if target.is_self
+                else f"{target.label} não tem nenhum personagem vinculado.",
+            )
+            return
+        await _reply(
+            interaction,
+            "Qual personagem você quer editar?"
+            if target.is_self
+            else f"Qual personagem de {target.label} você quer editar?",
+            ttl=LIST_TTL,
+            view=EditCharacterView(
+                self.characters,
+                guild_id=guild_id,
+                user_id=target.user_id,
+                owned=owned,
+                owner_label=target.label,
+                service=self.service,
             ),
         )

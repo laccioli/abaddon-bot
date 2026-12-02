@@ -235,6 +235,7 @@ As respostas destes comandos aparecem só para quem usou e somem sozinhas depois
 | `/desvincular` | Mostra os seus personagens para você escolher qual remover. |
 | `/listar` | Lista os seus personagens, com ⭐ no principal deste chat. |
 | `/principal` | Escolhe o personagem principal deste chat: com dois ou mais personagens, é com ele que você entra na ordem ao rolar. |
+| `/editar` | Muda o nome de um dos seus personagens: escolha qual e corrija o nome. |
 | `/sair` | Tira você da ordem de jogada do chat. |
 
 ### 4. Comandos do mestre
@@ -250,6 +251,7 @@ As respostas destes comandos aparecem só para quem usou e somem sozinhas depois
 | `/vincular nome jogador` | Vincula um personagem a outra pessoa. |
 | `/desvincular jogador` | Remove um personagem de outra pessoa. |
 | `/principal jogador` | Escolhe o personagem principal de outra pessoa neste chat. |
+| `/editar jogador` | Muda o nome de um personagem de outra pessoa. |
 
 Mestre de um chat é quem foi registrado com `/mestre`, quem abriu a ordem que está em andamento ou quem tem a permissão Gerenciar Mensagens no canal.
 
