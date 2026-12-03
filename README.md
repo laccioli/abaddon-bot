@@ -4,7 +4,9 @@ Bot de Discord para sessões de RPG de mesa: rolagem de dados no chat (sintaxe d
 
 Python 3.11 ou mais novo (desenvolvido e testado no 3.14) · discord.py 2.7 · aiosqlite · Pydantic v2.
 
-**Adicionar ao seu servidor:** [link de convite](https://discord.com/oauth2/authorize?client_id=1577517231590473868&scope=bot+applications.commands&permissions=207872) · [Termos de Serviço](site/termos.html) · [Política de Privacidade](site/privacidade.html)
+**Site:** [abaddon.discloud.dev](https://abaddon.discloud.dev/) · [Guia de comandos](https://abaddon.discloud.dev/comandos.html)
+
+**Adicionar ao seu servidor:** [link de convite](https://discord.com/oauth2/authorize?client_id=1577517231590473868&scope=bot+applications.commands&permissions=207872) · [Termos de Serviço](https://abaddon.discloud.dev/termos.html) · [Política de Privacidade](https://abaddon.discloud.dev/privacidade.html)
 
 ## Índice
 
@@ -229,7 +231,7 @@ Para atualizar o código depois, gere o pacote de novo e use **Commit** no app. 
 
 ## 10. Site (Termos e Privacidade)
 
-A pasta `site/` é um site estático (HTML e CSS, sem build, sem cookies e sem recursos externos) com a página inicial, os Termos de Serviço e a Política de Privacidade. O texto vem de `docs/site_conteudo.md`.
+A pasta `site/` é um site estático (HTML e CSS, sem build, sem cookies e sem recursos externos) com a página inicial, o guia de comandos, os Termos de Serviço e a Política de Privacidade, no ar em <https://abaddon.discloud.dev/>. O texto vem de `docs/site_conteudo.md`.
 
 O link de convite do bot e o do servidor de suporte estão na tabela "Dados fixos" de `docs/site_conteudo.md` e repetidos nas três páginas; se um deles mudar, troque nos quatro arquivos.
 
