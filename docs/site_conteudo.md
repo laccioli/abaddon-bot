@@ -20,6 +20,7 @@ As permissões do convite (`permissions=207872`) são: Ver Canal, Enviar Mensage
 - Marca: `Abaddon` (leva a `index.html`)
 - Links: `Início` (`index.html`), `Comandos` (`comandos.html`), `Termos de Serviço` (`termos.html`), `Privacidade` (`privacidade.html`), `Suporte` (link do servidor de suporte)
 - Botão: `Adicionar ao servidor` (link de convite)
+- No celular (até 960px), os links ficam atrás de um botão de menu de hambúrguer, sem texto visível; rótulo acessível: `Abrir menu de navegação`. Feito só com HTML e CSS (sem JavaScript).
 
 Rodapé (igual nas quatro páginas): `Abaddon · bot de Discord para RPG de mesa` · `Comandos` · `Termos de Serviço` · `Política de Privacidade` · `Suporte`. Linha final: `Abaddon não é afiliado ao Discord. Discord é marca da Discord Inc.`
 
